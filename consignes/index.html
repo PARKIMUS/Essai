@@ -139,6 +139,7 @@ footer { color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--l
     { id: "pauline", name: "Pauline rédige vos textes", desc: "Discours, courrier, publication, compte rendu", where: "<b>Où coller :</b> dans <b>votre assistant</b> réglé avec Marion (ChatGPT, Claude, Gemini, Copilot ou Mistral Vibe)." }
   ];
   var WHERE_WEB = "<b>Où coller :</b> dans votre assistant avec la <b>recherche web</b> activée, ou dans la recherche web de <b>Gemini Notebook</b>. Ouvrez ensuite chaque lien pour vérifier.";
+  var WHERE_TON = "<b>Où coller :</b> dans <b>Gemini Notebook</b>, dans le carnet de vos discours : Studio, « Rapports », « Document », puis « Créer le vôtre ». Collez la consigne, puis « Générer ».<br><b>Ensuite :</b> <a href=\"https://parkimus.github.io/Essai/marion/#ton\">Marion, onglet « Votre ton »</a>, vous dit où ranger la fiche dans votre assistant.";
   var GUARDS = "N'invente aucun chiffre, aucun nom, aucune date ni référence juridique : si une information manque, écris [À VÉRIFIER].\nNe prends aucun engagement au nom de la commune : ni délai, ni montant, ni décision.";
   var TONS = ["Celui réglé avec Marion", "Plus solennel", "Plus chaleureux", "Plus factuel", "Plus simple"];
 
@@ -198,6 +199,19 @@ footer { color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--l
         return "Cherche sur le web les chiffres les plus récents sur " + v("sujet") + ", pour " + v("territoire") + ", période : " + v("periode") + ".\n" +
           "Utilise uniquement des sources officielles ou publiques reconnues (ministères, INSEE, préfecture, collectivités).\n" +
           "Pour chaque chiffre : la valeur, l'année, la source et le lien.\nSi tu ne trouves pas de chiffre fiable, dis-le au lieu d'estimer.";
+      } },
+    { id: "ton", role: "sacha", t: "Créer une fiche de ton", where: WHERE_TON,
+      warn: "Dans vos discours, retirez les noms des personnes et gardez leur rôle (« la présidente du comité des fêtes »).",
+      fields: [
+        { k: "discours", l: "Vos discours, en quelques mots", opt: true, ph: "Ex. : les vœux 2026, l'inauguration de la médiathèque" }
+      ],
+      build: function (v, o) {
+        return "Les sources de ce carnet sont mes discours" + (o("discours") ? " : " + o("discours") : "") + ".\n" +
+          "Rédige ma fiche de ton : une fiche courte qu'un assistant IA pourra suivre pour écrire comme moi.\n" +
+          "Commence par la ligne « Mon ton, à suivre dans tous mes textes : », puis une ligne par trait : mon registre ; mes phrases (longueur, questions) ; ma façon d'ouvrir ; les mots qui reviennent ; mes références (lieux, métiers, souvenirs de la commune) ; ma façon de conclure ; ce que je ne dis jamais.\n" +
+          "Quand c'est utile, cite entre guillemets un mot ou une courte expression de mes discours.\n" +
+          "8 lignes au plus, 600 caractères au maximum.\n" +
+          "N'invente rien : appuie-toi uniquement sur mes discours. Aucun nom de personne.";
       } },
     // ---- Pauline
     { id: "discours", role: "pauline", t: "Préparer un discours",
@@ -354,6 +368,14 @@ footer { color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--l
     try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fail); else fail(); } catch (err) { fail(); }
   });
   if (!role(state.role) || !CASES.some(function (c) { return c.id === state.cas && c.role === state.role; })) state = { role: "sacha", cas: "resume" };
+  // Lien direct vers une situation : …/consignes/#ton, …/consignes/#discours
+  function fromHash() {
+    var h = location.hash.replace("#", ""), c = CASES.filter(function (x) { return x.id === h; })[0];
+    if (!c) return false;
+    state = { role: c.role, cas: c.id }; remember(); return true;
+  }
+  fromHash();
+  window.addEventListener("hashchange", function () { if (fromHash()) { renderRoles(); renderCases(); renderForm(); } });
   renderRoles(); renderCases(); renderForm();
 })();
 </script>

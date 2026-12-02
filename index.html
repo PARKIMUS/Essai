@@ -5,21 +5,83 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Outils de la formation IA</title>
 <style>
-:root { --bg: #F5F3FB; --surface: #FFFFFF; --ink: #1B2A41; --accent: #5B4B9E; color-scheme: light; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif; font-size: 20px; padding: 32px max(16px, env(safe-area-inset-left, 0px)); }
-main { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+:root { --bg: #F5F3FB; --surface: #FFFFFF; --ink: #1B2A41; --ink-soft: #4A5568; --accent: #5B4B9E; --accent-ink: #FFFFFF; --accent-soft: #EEEAF7; color-scheme: light; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif; font-size: 20px; line-height: 1.45; padding: 32px max(16px, env(safe-area-inset-left, 0px)); }
+main { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
 h1 { margin: 0; font-weight: 600; font-size: 1.8rem; }
-a.tool { display: block; background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; padding: 20px 22px; color: var(--ink); text-decoration: none; }
-a.tool b { display: block; color: var(--accent); font-size: 1.2rem; }
-a.tool:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+h2 { margin: 0; font-weight: 600; font-size: 1.25rem; }
+p { margin: 0; }
+.lead { font-size: 1.1rem; }
+/* Les deux portes : on choisit d'abord la demi-journée */
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.door { font: inherit; text-align: left; cursor: pointer; background: var(--surface); color: var(--ink); border: 3px solid var(--accent); border-radius: 18px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px; min-height: 120px; }
+.door .when { font-weight: 700; font-size: 1.5rem; color: var(--accent); }
+.door .what { font-size: 1rem; }
+.door[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.door[aria-pressed="true"] .when { color: var(--accent-ink); }
+.door:focus-visible, a.tool:focus-visible, .small a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.part { display: flex; flex-direction: column; gap: 14px; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; counter-reset: n; }
+a.tool { display: block; background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; padding: 18px 22px; color: var(--ink); text-decoration: none; }
+a.tool b { display: block; color: var(--accent); font-size: 1.15rem; }
+.num li { counter-increment: n; }
+.num a.tool { position: relative; padding-left: 72px; }
+.num a.tool::before { content: counter(n); position: absolute; left: 20px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 1rem; display: grid; place-items: center; }
+.note { background: var(--accent-soft); border-radius: 12px; padding: 12px 16px; font-size: .95rem; }
+.small { font-size: .95rem; color: var(--ink-soft); }
+.small a { color: var(--accent); font-weight: 700; }
 </style>
 </head>
 <body>
 <main>
   <h1>Outils de la formation IA des élus</h1>
-  <a class="tool" href="marion/"><b>Marion règle votre assistant</b>4 questions pour préparer le réglage de votre assistant IA.</a>
-  <a class="tool" href="consignes/"><b>Consignes IA des élus</b>Les consignes prêtes à l'emploi, avec Sacha et Pauline.</a>
-  <a class="tool" href="support-formation-IA-elus.pdf" download><b>Le support de la formation</b>Les slides en PDF, à télécharger (2,0 Mo).</a>
+  <p class="lead">Choisissez d'abord votre demi-journée.</p>
+  <div class="doors" role="group" aria-label="Choisir la demi-journée">
+    <button type="button" class="door" data-door="matin" aria-pressed="false" aria-controls="matin"><span class="when">Matin</span><span class="what">Chercher avec Sacha, régler votre assistant avec Marion, rédiger avec Pauline</span></button>
+    <button type="button" class="door" data-door="apres-midi" aria-pressed="false" aria-controls="apres-midi"><span class="when">Après-midi</span><span class="what">Votre ton et votre discours, puis face à l'opposition</span></button>
+  </div>
+
+  <section class="part" id="matin" hidden aria-label="Outils du matin">
+    <ul class="list">
+      <li><a class="tool" href="marion/"><b>Marion règle votre assistant</b>4 questions pour préparer le réglage de votre assistant IA.</a></li>
+      <li><a class="tool" href="consignes/"><b>Consignes IA des élus</b>Les consignes prêtes à l'emploi, avec Sacha et Pauline.</a></li>
+    </ul>
+  </section>
+
+  <section class="part" id="apres-midi" hidden aria-labelledby="h-am">
+    <h2 id="h-am">Votre ton, dans cet ordre</h2>
+    <ol class="list num">
+      <li><a class="tool" href="consignes/#ton"><b>Sacha&nbsp;: votre fiche de ton</b>La consigne à coller dans le Studio de Gemini Notebook.</a></li>
+      <li><a class="tool" href="marion/#ton"><b>Marion&nbsp;: où ranger votre fiche</b>Choisissez votre assistant, suivez ses 2 étapes.</a></li>
+      <li><a class="tool" href="consignes/#discours"><b>Pauline&nbsp;: votre discours</b>La consigne du discours, écrit avec votre ton.</a></li>
+    </ol>
+    <p class="note">Face à l'opposition (partie 2)&nbsp;: les consignes sont dans le chat Zoom.</p>
+  </section>
+
+  <p class="small"><a href="support-formation-IA-elus.pdf" download>Le support de la formation</a>&nbsp;: les slides en PDF, à télécharger (2,0 Mo).</p>
 </main>
+<script>
+(function () {
+  "use strict";
+  var doors = document.querySelectorAll("[data-door]");
+  function open(id, keep) {
+    Array.prototype.forEach.call(doors, function (d) {
+      var on = d.dataset.door === id;
+      d.setAttribute("aria-pressed", String(on));
+      document.getElementById(d.dataset.door).hidden = !on;
+    });
+    if (keep) { try { history.replaceState(null, "", "#" + id); } catch (e) {} }
+  }
+  Array.prototype.forEach.call(doors, function (d) {
+    d.addEventListener("click", function () { open(d.dataset.door, true); });
+  });
+  // Lien direct vers une porte : …/Essai/#matin ou …/Essai/#apres-midi
+  function fromHash() { var h = location.hash.replace("#", ""); if (h === "matin" || h === "apres-midi") open(h, false); }
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+})();
+</script>
 </body>
 </html>
