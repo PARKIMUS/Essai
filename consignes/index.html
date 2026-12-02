@@ -87,11 +87,18 @@ mark { background: var(--todo); color: var(--todo-ink); border-radius: 4px; padd
 .fallback { width: 100%; min-height: 140px; }
 a { color: var(--accent); font-weight: 700; }
 footer { color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 14px; }
+.back { font-size: .95rem; text-decoration: none; }
+.status.warn, .copybar .msg.warn { color: var(--todo-ink); background: var(--todo); border-radius: 8px; padding: 6px 10px; }
+.copybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 3px solid var(--accent); box-shadow: 0 -6px 18px rgba(0,0,0,.10); padding: 10px max(16px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.copybar .msg { flex: 1 1 260px; min-width: 0; font-weight: 700; font-size: .98rem; }
+.copybar .btn.primary { flex: 0 1 280px; }
+body.with-bar { padding-bottom: 130px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
+    <a class="back" href="../">← Outils de la formation</a>
     <h1>Consignes IA des élus</h1>
     <p class="lede">Choisissez qui vous aide, puis votre situation. Remplissez quelques cases, copiez la consigne et collez-la dans l'outil indiqué.</p>
   </header>
@@ -117,14 +124,21 @@ footer { color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--l
       <span class="step-label" id="s4">Étape 4 · Votre consigne</span>
       <div class="where" id="where"></div>
       <div class="prompt" id="prompt" aria-live="polite"></div>
-      <p class="legend">Les passages <mark>surlignés</mark> sont encore à compléter.</p>
+      <p class="legend" id="legend">Les passages <mark>surlignés</mark> sont encore à compléter.</p>
       <div class="actions">
         <button type="button" class="btn primary" id="copy">Copier la consigne</button>
+        <button type="button" class="btn" id="force" hidden>Copier quand même</button>
         <button type="button" class="btn" id="reset">Effacer les cases</button>
       </div>
       <div class="status" id="status" role="status"></div>
       <textarea class="fallback" id="fallback" hidden readonly aria-label="Consigne à sélectionner et copier"></textarea>
     </section>
+  </div>
+
+  <div class="copybar" id="copybar" hidden role="region" aria-label="Copier la consigne">
+    <span class="msg" id="barMsg" role="status"></span>
+    <button type="button" class="btn" id="barForce" hidden>Copier quand même</button>
+    <button type="button" class="btn primary" id="barCopy">Copier la consigne</button>
   </div>
 
   <footer>Rien n'est enregistré ni envoyé : ce que vous tapez reste sur votre appareil. Aucune donnée personnelle d'habitant dans vos consignes.</footer>
@@ -140,6 +154,9 @@ footer { color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--l
   ];
   var WHERE_WEB = "<b>Où coller :</b> dans votre assistant avec la <b>recherche web</b> activée, ou dans la recherche web de <b>Gemini Notebook</b>. Ouvrez ensuite chaque lien pour vérifier.";
   var WHERE_TON = "<b>Où coller :</b> dans <b>Gemini Notebook</b>, dans le carnet de vos discours : Studio, « Rapports », « Document », puis « Créer le vôtre ». Collez la consigne, puis « Générer ».<br><b>Ensuite :</b> <a href=\"https://parkimus.github.io/Essai/marion/#ton\">Marion, onglet « Votre ton »</a>, vous dit où ranger la fiche dans votre assistant.";
+  var WHERE_OPPO = "<b>Où coller :</b> dans <b>Gemini Notebook</b>, dans le carnet de vos sources sur l'opposition : dans la zone de discussion, en bas. Collez la consigne, puis appuyez sur Entrée.<br><b>Ensuite :</b> copiez la fiche obtenue, puis <a href=\"#jeu-de-role\">« S'entraîner face à l'opposition »</a>.";
+  var WHERE_ROLE = "<b>Où coller :</b> dans <b>votre assistant</b>, dans une <b>nouvelle conversation</b> (pas dans les réglages). Collez le message, puis répondez à chaque objection. Écrivez « Stop » pour le bilan.<br><b>Ensuite :</b> <a href=\"#antiseche\">« Préparer votre antisèche »</a>.";
+  var WHERE_ANTI = "<b>Où coller :</b> dans la <b>même conversation</b> que le jeu de rôle, après le bilan.";
   var GUARDS = "N'invente aucun chiffre, aucun nom, aucune date ni référence juridique : si une information manque, écris [À VÉRIFIER].\nNe prends aucun engagement au nom de la commune : ni délai, ni montant, ni décision.";
   var TONS = ["Celui réglé avec Marion", "Plus solennel", "Plus chaleureux", "Plus factuel", "Plus simple"];
 
@@ -213,6 +230,16 @@ footer { color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--l
           "8 lignes au plus, 600 caractères au maximum.\n" +
           "N'invente rien : appuie-toi uniquement sur mes discours. Aucun nom de personne.";
       } },
+    { id: "fiche-opposition", role: "sacha", t: "Créer la fiche de l'opposition", where: WHERE_OPPO,
+      warn: "Seulement des documents publics : procès-verbaux du conseil, vidéos des séances, articles de presse, tribunes.",
+      fields: [],
+      build: function () {
+        return "À partir de ces sources, rédige la fiche des arguments de l'opposition, classés par thème.\n" +
+          "Pour chaque thème : les objections les plus fréquentes, les chiffres avancés et les mots qui reviennent.\n" +
+          "Termine par les points d'accord possibles.\n" +
+          "Cite la source de chaque argument. N'ajoute rien qui ne soit pas dans les sources.\n" +
+          "Parle de l'opposition comme d'un groupe, sans nommer personne. Une page au plus.";
+      } },
     // ---- Pauline
     { id: "discours", role: "pauline", t: "Préparer un discours",
       fields: [
@@ -226,6 +253,20 @@ footer { color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--l
         var m = lines(o("messages")), msg = m.length ? m.map(function (x) { return "- " + x; }).join("\n") : "- " + v("messages");
         return "Rédige un discours de " + v("duree") + " (environ " + words(o("duree")) + " mots) pour " + v("occasion") + ", devant " + v("public") + ".\n" +
           "Messages à faire passer :\n" + msg + "\n" + faits(o) + tonLine(o) + "Phrases courtes, faciles à dire à voix haute.";
+      } },
+    { id: "jeu-de-role", role: "pauline", t: "S'entraîner face à l'opposition", where: WHERE_ROLE, noGuard: true, dest: "une nouvelle conversation de votre assistant",
+      fields: [
+        { k: "fiche", l: "Votre fiche de l'opposition", area: true, big: true, help: "Collez ici la fiche rédigée par Sacha.", ph: "Ex. : Priorités : la voirie passe avant l'aire de jeux…" },
+        { k: "discours", l: "Votre discours", area: true, big: true, help: "Collez ici votre discours de la partie 1.", ph: "Ex. : Bonjour à tous. Il y a deux ans, ici…" }
+      ],
+      build: function (v) {
+        return "Voici la fiche des arguments de l'opposition, puis mon discours. Tu joues un élu de ce groupe d'opposition, en séance du conseil municipal, ferme mais courtois. Appuie-toi sur les arguments et les mots de la fiche. Pose-moi une seule objection à la fois, la plus probable en séance, puis attends ma réponse. N'invente aucun chiffre : écris [À VÉRIFIER] si tu en as besoin. Quand j'écris « Stop », sors du rôle et fais le bilan : ce qui a convaincu, ce qui m'a fragilisé, et une meilleure formulation de ma réponse la plus faible.\n\n" +
+          "Fiche des arguments de l'opposition :\n" + v("fiche") + "\n\nMon discours :\n" + v("discours");
+      } },
+    { id: "antiseche", role: "pauline", t: "Préparer votre antisèche", where: WHERE_ANTI, noGuard: true, dest: "la conversation du jeu de rôle",
+      fields: [],
+      build: function () {
+        return "Sors du rôle. À partir de la fiche et de mon discours, liste les 5 objections les plus probables, de la plus difficile à la plus facile, en une phrase chacune.";
       } },
     { id: "mot", role: "pauline", t: "Rédiger un mot court",
       fields: [
@@ -301,7 +342,7 @@ footer { color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--l
   var values = {}, state = { role: "sacha", cas: "resume" };
   try { var saved = JSON.parse(localStorage.getItem("consignes-etat") || "null"); if (saved && saved.role && saved.cas) state = saved; } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
-  var OPEN = "⟦", CLOSE = "⟧";
+  var OPEN = "⟦", CLOSE = "⟧", NBSP = "\u00A0";
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function current() { return CASES.filter(function (c) { return c.id === state.cas; })[0] || CASES[0]; }
   function role(id) { return ROLES.filter(function (r) { return r.id === id; })[0]; }
@@ -321,7 +362,7 @@ footer { color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--l
     var c = current(); values[c.id] = values[c.id] || {}; var vals = values[c.id];
     $("caseTitle").textContent = c.t;
     $("where").innerHTML = '<img src="' + IMG[c.role] + '" alt=""><span>' + (c.where || role(c.role).where) + "</span>";
-    $("guardWrap").hidden = c.role !== "pauline";
+    $("guardWrap").hidden = c.role !== "pauline" || !!c.noGuard;
     var html = c.warn ? '<p class="check" style="cursor:default">' + esc(c.warn) + "</p>" : "";
     html += c.fields.map(function (f) {
       var id = c.id + "-" + f.k, lab = '<label for="' + id + '">' + f.l + (f.opt ? ' <span class="opt">(facultatif)</span>' : "") + "</label>", help = f.help ? '<span class="help">' + f.help + "</span>" : "", ctl;
@@ -330,6 +371,7 @@ footer { color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--l
       else ctl = '<input id="' + id + '" data-k="' + f.k + '" type="text" placeholder="' + esc(f.ph || "") + '" value="' + esc(vals[f.k] || "") + '">';
       return '<div class="field">' + lab + help + ctl + "</div>";
     }).join("");
+    if (!c.fields.length) html += '<p class="help">Rien à remplir pour cette situation' + NBSP + ': copiez la consigne.</p>';
     $("form").innerHTML = html;
     renderPrompt();
   }
@@ -339,12 +381,14 @@ footer { color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--l
     var v = function (k) { var x = (vals[k] || "").trim(); return x ? x : OPEN + label[k] + CLOSE; };
     var o = function (k) { return (vals[k] || "").trim(); };
     var txt = c.build(v, o).replace(/\n+$/, "");
-    if (c.role === "pauline" && $("guard").checked) txt += "\n" + GUARDS;
+    if (c.role === "pauline" && !c.noGuard && $("guard").checked) txt += "\n" + GUARDS;
     return txt;
   }
   function renderPrompt() {
-    $("prompt").innerHTML = esc(build()).replace(/⟦([^⟧]*)⟧/g, function (_, l) { return "<mark>[" + l + "]</mark>"; });
-    $("status").textContent = ""; $("fallback").hidden = true;
+    var txt = build(), holes = txt.indexOf(OPEN) >= 0;
+    $("prompt").innerHTML = esc(txt).replace(/⟦([^⟧]*)⟧/g, function (_, l) { return "<mark>[" + l + "]</mark>"; });
+    $("legend").innerHTML = holes ? "Les passages <mark>surlignés</mark> sont encore à compléter." : "Consigne prête" + NBSP + ": copiez-la.";
+    say(""); showForce(false); $("fallback").hidden = true;
   }
   function plain() { return build().replace(/⟦([^⟧]*)⟧/g, "[$1]"); }
 
@@ -361,12 +405,43 @@ footer { color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--l
   $("form").addEventListener("submit", function (e) { e.preventDefault(); });
   $("guard").addEventListener("change", renderPrompt);
   $("reset").addEventListener("click", function () { values[state.cas] = {}; renderForm(); });
-  $("copy").addEventListener("click", function () {
-    var text = plain();
-    var done = function () { $("status").textContent = "Consigne copiée. Collez-la dans l'outil indiqué."; };
-    var fail = function () { var f = $("fallback"); f.value = text; f.hidden = false; f.focus(); f.select(); $("status").textContent = "Copie automatique impossible : le texte est sélectionné ci-dessous, utilisez « Copier » de votre appareil."; };
+  var MAC = /Mac|iPhone|iPad/i.test(navigator.platform || "") || /Mac OS X/.test(navigator.userAgent || "");
+  var PASTE = MAC ? "Cmd+V" : "Ctrl+V";
+  function say(msg, warn) {
+    [$("status"), $("barMsg")].forEach(function (el) { el.textContent = msg; el.classList.toggle("warn", !!warn); });
+    if (!msg) $("barMsg").textContent = "«" + NBSP + current().t + NBSP + "»";
+  }
+  function showForce(on) { $("force").hidden = !on; $("barForce").hidden = !on; }
+  function missing() {
+    var c = current(), vals = values[c.id] || {};
+    return c.fields.filter(function (f) { return !f.opt && f.type !== "select" && !(vals[f.k] || "").trim(); });
+  }
+  function doCopy(force) {
+    var c = current(), miss = missing();
+    if (miss.length && !force) {
+      say("Il reste à remplir" + NBSP + ": " + miss.map(function (f) { return f.l; }).join(" · "), true);
+      showForce(true);
+      var el = document.getElementById(c.id + "-" + miss[0].k);
+      if (el) { el.scrollIntoView({ block: "center" }); el.focus({ preventScroll: true }); }
+      return;
+    }
+    showForce(false);
+    var text = plain(), dest = c.dest || (c.role === "sacha" ? "Gemini Notebook" : "votre assistant");
+    var done = function () { say("Consigne copiée. Collez-la dans " + dest + " avec " + PASTE + "."); $("fallback").hidden = true; };
+    var fail = function () { var f = $("fallback"); f.value = text; f.hidden = false; f.focus(); f.select(); say("Copie automatique impossible" + NBSP + ": le texte est sélectionné sous la consigne, utilisez « Copier » de votre appareil."); };
     try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fail); else fail(); } catch (err) { fail(); }
-  });
+  }
+  $("copy").addEventListener("click", function () { doCopy(false); });
+  $("barCopy").addEventListener("click", function () { doCopy(false); });
+  $("force").addEventListener("click", function () { doCopy(true); });
+  $("barForce").addEventListener("click", function () { doCopy(true); });
+  // La barre du bas apparaît quand le bouton « Copier la consigne » est hors de l'écran
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) {
+      var off = !es[0].isIntersecting;
+      $("copybar").hidden = !off; document.body.classList.toggle("with-bar", off);
+    }).observe($("copy"));
+  } else { $("copybar").hidden = false; document.body.classList.add("with-bar"); }
   if (!role(state.role) || !CASES.some(function (c) { return c.id === state.cas && c.role === state.role; })) state = { role: "sacha", cas: "resume" };
   // Lien direct vers une situation : …/consignes/#ton, …/consignes/#discours
   function fromHash() {
@@ -375,7 +450,7 @@ footer { color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--l
     state = { role: c.role, cas: c.id }; remember(); return true;
   }
   fromHash();
-  window.addEventListener("hashchange", function () { if (fromHash()) { renderRoles(); renderCases(); renderForm(); } });
+  window.addEventListener("hashchange", function () { if (fromHash()) { renderRoles(); renderCases(); renderForm(); $("caseTitle").scrollIntoView({ block: "start" }); } });
   renderRoles(); renderCases(); renderForm();
 })();
 </script>
