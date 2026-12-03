@@ -84,6 +84,7 @@ mark { background: var(--todo); color: var(--todo-ink); border-radius: 4px; padd
 .btn.primary { background: var(--accent); color: var(--accent-ink); flex: 1 1 220px; }
 .status { font-weight: 700; color: var(--ok); min-height: 1.4em; }
 .legend { color: var(--ink-soft); font-size: .92rem; }
+.aide { margin: 0; padding: 4px 0 4px 12px; border-left: 4px solid var(--accent); color: var(--ink); font-size: .95rem; line-height: 1.5; }
 .fallback { width: 100%; min-height: 140px; }
 a { color: var(--accent); font-weight: 700; }
 footer { color: var(--ink-soft); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 14px; }
@@ -125,6 +126,7 @@ body.with-bar { padding-bottom: 130px; }
       <div class="where" id="where"></div>
       <div class="prompt" id="prompt" aria-live="polite"></div>
       <p class="legend" id="legend">Les passages <mark>surlignés</mark> sont encore à compléter.</p>
+      <p class="aide">Une aide pour démarrer, pas une science exacte : relisez et adaptez à votre façon.</p>
       <div class="actions">
         <button type="button" class="btn primary" id="copy">Copier la consigne</button>
         <button type="button" class="btn" id="force" hidden>Copier quand même</button>
@@ -153,7 +155,7 @@ body.with-bar { padding-bottom: 130px; }
     { id: "pauline", name: "Pauline rédige vos textes", desc: "Discours, courrier, publication, compte rendu", where: "<b>Où coller :</b> dans <b>votre assistant</b> réglé avec Marion (ChatGPT, Claude, Gemini, Copilot ou Mistral Vibe)." }
   ];
   var WHERE_WEB = "<b>Où coller :</b> dans votre assistant avec la <b>recherche web</b> activée, ou dans la recherche web de <b>Gemini Notebook</b>. Ouvrez ensuite chaque lien pour vérifier.";
-  var WHERE_TON = "<b>Où coller :</b> dans <b>Gemini Notebook</b>, dans le carnet de vos discours : Studio, « Rapports », « Document », puis « Créer le vôtre ». Collez la consigne, puis « Générer ».<br><b>Ensuite :</b> <a href=\"https://parkimus.github.io/Essai/marion/#ton\">Marion, onglet « Votre ton »</a>, vous dit où ranger la fiche dans votre assistant.";
+  var WHERE_TON = "<b>Où coller :</b> dans <b>Gemini Notebook</b>, dans le carnet de vos 2 ou 3 discours : Studio, « Rapports », « Document », puis « Créer le vôtre ». Collez la consigne, puis « Générer ».<br><b>Ensuite :</b> <a href=\"https://parkimus.github.io/Essai/marion/#ton\">Marion, onglet « Votre ton »</a>, vous dit où ranger la fiche dans votre assistant.";
   var WHERE_OPPO = "<b>Où coller :</b> dans <b>Gemini Notebook</b>, dans le carnet de vos sources sur l'opposition : dans la zone de discussion, en bas. Collez la consigne, puis appuyez sur Entrée.<br><b>Ensuite :</b> copiez la fiche obtenue, puis <a href=\"#jeu-de-role\">« S'entraîner face à l'opposition »</a>.";
   var WHERE_ROLE = "<b>Où coller :</b> dans <b>votre assistant</b>, dans une <b>nouvelle conversation</b> (pas dans les réglages). Collez le message, puis répondez à chaque objection. Écrivez « Stop » pour le bilan.<br><b>Ensuite :</b> <a href=\"#antiseche\">« Préparer votre antisèche »</a>.";
   var WHERE_ANTI = "<b>Où coller :</b> dans la <b>même conversation</b> que le jeu de rôle, après le bilan.";
@@ -225,9 +227,12 @@ body.with-bar { padding-bottom: 130px; }
       build: function (v, o) {
         return "Les sources de ce carnet sont mes discours" + (o("discours") ? " : " + o("discours") : "") + ".\n" +
           "Rédige ma fiche de ton : une fiche courte qu'un assistant IA pourra suivre pour écrire comme moi.\n" +
-          "Commence par la ligne « Mon ton, à suivre dans tous mes textes : », puis une ligne par trait : mon registre ; mes phrases (longueur, questions) ; ma façon d'ouvrir ; les mots qui reviennent ; mes références (lieux, métiers, souvenirs de la commune) ; ma façon de conclure ; ce que je ne dis jamais.\n" +
+          "Commence par la ligne « Mon ton, à suivre dans tous mes textes : », puis une ligne par trait, dans cet ordre : mon registre ; mes phrases (longueur, questions) ; ma façon d'ouvrir ; mon champ lexical ; ma façon de conclure ; ce que j'évite.\n" +
+          "Mon champ lexical : 10 à 12 mots ou courtes expressions que j'emploie souvent, entre guillemets, regroupés par thème (lieux et métiers de la commune compris). Intitule cette ligne « Mon champ lexical (à puiser, sans tout placer) ».\n" +
+          "Ce que j'évite : des mots ou des tournures, pas des idées ni des positions, et seulement si mes discours le montrent clairement ; sinon, supprime cette ligne.\n" +
+          "Ne retiens que ce qui revient dans au moins deux de mes discours : laisse de côté ce qui tient à une seule occasion (par exemple les vœux de santé d'un discours de nouvel an) ou à un seul sujet.\n" +
           "Quand c'est utile, cite entre guillemets un mot ou une courte expression de mes discours.\n" +
-          "8 lignes au plus, 600 caractères au maximum.\n" +
+          "7 lignes au plus, 600 caractères au maximum : s'il faut couper, raccourcis les autres lignes plutôt que le champ lexical.\n" +
           "N'invente rien : appuie-toi uniquement sur mes discours. Aucun nom de personne.";
       } },
     { id: "fiche-opposition", role: "sacha", t: "Créer la fiche de l'opposition", where: WHERE_OPPO,
