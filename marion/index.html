@@ -67,6 +67,7 @@ p { margin: 0; }
 .field { display: flex; flex-direction: column; gap: 8px; }
 .field > label, .field > .lbl { font-weight: 700; }
 .help { color: var(--ink-soft); font-size: .95rem; }
+.aide { margin: 0; padding: 4px 0 4px 12px; border-left: 4px solid var(--accent); color: var(--ink); font-size: .95rem; line-height: 1.5; }
 input[type="text"] { font: inherit; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; min-height: 54px; width: 100%; }
 input[type="text"]::placeholder { color: var(--ink-soft); opacity: .8; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -263,6 +264,7 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
     if (tool) {
       h += '<div class="field"><span class="lbl">Où le coller dans ' + tool.name + ' : 2 étapes</span><ol class="steps">' + tool.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" + (tool.note ? '<p class="note">' + esc(tool.note) + "</p>" : "") + "</div>";
       h += blockHTML("b0", "Votre texte", full());
+      h += '<p class="aide">Une aide pour démarrer, pas une science exacte\u00a0: relisez et adaptez à votre façon.</p>';
       h += '<div class="field"><span class="lbl">Vérifiez que ça marche</span><div class="tests"><div>« Présente-toi en trois phrases, comme si tu étais mon assistant d\'élu. »</div><div>« Rédige une phrase d\'accueil pour une réunion de quartier. »</div></div><span class="help">Si le ton ne vous ressemble pas, modifiez vos réponses et recollez le texte.</span></div>';
     }
     h += '<div class="status" id="status" role="status"></div><textarea class="fallback" id="fallback" hidden readonly aria-label="Texte à sélectionner"></textarea>';
@@ -279,6 +281,7 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
       h += '<div class="field"><span class="lbl">Où ranger votre fiche dans ' + tool.name + ' : ' + ton.steps.length + ' étapes</span><ol class="steps">' + ton.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" +
         '<p class="help">Pour coller : ' + PASTE + '. Pas de texte de Marion dans vos réglages ? Collez la fiche seule.</p>' +
         (ton.note ? '<p class="note">' + esc(ton.note) + "</p>" : "") + "</div>";
+      h += '<p class="aide">Une aide pour démarrer, pas une science exacte\u00a0: relisez et adaptez à votre façon.</p>';
       h += '<div class="field"><span class="lbl">Testez dans une nouvelle conversation</span><div class="tests"><div>« Écris trois phrases pour accueillir les nouveaux habitants. »</div></div><span class="help">Ça ne sonne pas comme vous ? Retouchez la fiche, puis recollez-la.</span></div>';
     }
     h += '<div class="warn">Votre fiche parle de vous : n\'y laissez aucun nom d\'habitant.</div>';
