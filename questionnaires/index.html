@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vos questionnaires de fin de formation</title>
+<link rel="icon" href="data:,">
+<style>
+/* Un parcours guidé : vous, l'évaluation (2 objectifs), votre avis, puis un seul envoi. */
+:root {
+  --bg: #F5F3FB;
+  --surface: #FFFFFF;
+  --ink: #1B2A41;
+  --ink-soft: #4A5568;
+  --line: #D9D3EE;
+  --accent: #5B4B9E;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #EEEAF7;
+  --ok: #2E7D32;
+  --warn-bg: #FCEFE3;
+  --warn-line: #C25E00;
+  --font-display: "Avenir Next", "Avenir", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Calibri", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121A26; --surface: #1B2636; --ink: #EDF0F6; --ink-soft: #B4BDCC; --line: #33405A;
+    --accent: #A99DE6; --accent-ink: #141A26; --accent-soft: #262F45; --ok: #74C77A; --warn-bg: #3A2A1C; --warn-line: #E39A63;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 19px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 40px;
+}
+main { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+h1, h2 { font-family: var(--font-display); font-weight: 600; margin: 0; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); }
+h2 { font-size: clamp(1.25rem, 2.8vw, 1.6rem); }
+p { margin: 0; }
+.back { color: var(--accent); font-weight: 700; font-size: .95rem; text-decoration: none; align-self: flex-start; }
+.step-label { font-size: .85rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.progress { display: flex; gap: 6px; margin-top: 6px; }
+.progress span { flex: 1 1 0; max-width: 60px; height: 6px; border-radius: 3px; background: var(--line); }
+.progress span.on { background: var(--accent); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.panel h2:focus { outline: none; }
+.lead { font-size: 1.08rem; }
+.session { background: var(--accent-soft); border-radius: 14px; padding: 14px 18px; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; }
+.session dt { font-weight: 700; color: var(--accent); }
+.session dd { margin: 0; }
+.parts { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field > label { font-weight: 700; }
+.help { color: var(--ink-soft); font-size: .95rem; }
+input[type="text"], input[type="email"], textarea {
+  font: inherit; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 10px;
+  padding: 12px 14px; min-height: 54px; width: 100%;
+}
+textarea { min-height: 110px; resize: vertical; }
+.field.manque input { border-color: var(--warn-line); }
+.err { color: var(--warn-line); font-weight: 700; font-size: .95rem; }
+
+fieldset { margin: 0; min-width: 0; }
+.q { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: var(--surface); }
+.q legend { font-weight: 700; padding: 0; margin: 0 0 6px; float: left; width: 100%; }
+.q legend + * { clear: both; }
+.q .opt { margin-top: 10px; }
+.q.manque { border: 2px solid var(--warn-line); }
+.opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 2px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--bg); }
+.opt input { width: 22px; height: 22px; margin: 3px 0 0; accent-color: var(--accent); flex: none; }
+.opt.on { border-color: var(--accent); background: var(--accent-soft); }
+.opt .l { font-weight: 700; color: var(--accent); }
+.list { display: flex; flex-direction: column; gap: 16px; }
+
+.rate { display: flex; flex-wrap: wrap; gap: 8px; }
+.rate label { position: relative; display: inline-flex; align-items: center; min-height: 48px; padding: 8px 16px; border: 2px solid var(--line); border-radius: 999px; background: var(--bg); cursor: pointer; font-size: 1rem; }
+.rate input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.rate label.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.rate label:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.warn { background: var(--warn-bg); border-left: 5px solid var(--warn-line); border-radius: 8px; padding: 12px 14px; font-size: .97rem; display: flex; flex-direction: column; gap: 10px; }
+.note { background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; font-size: .97rem; }
+.recap { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.recap li { display: flex; gap: 10px; align-items: baseline; }
+.recap .ok { color: var(--ok); font-weight: 700; }
+.recap .ko { color: var(--warn-line); font-weight: 700; }
+.nav { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 700; font-size: 1.05rem; min-height: 56px; padding: 12px 24px; border-radius: 12px; border: 2px solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); flex: 1 1 220px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:focus-visible, input:focus-visible, textarea:focus-visible, .opt:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.linkbtn { font: inherit; font-size: .95rem; background: none; border: 0; padding: 0; color: var(--accent); font-weight: 700; text-decoration: underline; cursor: pointer; align-self: flex-start; }
+.status:empty { display: none; }
+.status.ok { color: var(--ok); }
+.merci { color: var(--ok); }
+footer { color: var(--ink-soft); font-size: .9rem; max-width: 860px; margin: 24px auto 0; }
+#copie { display: none; }
+
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; padding: 0; }
+  main, footer { display: none !important; }
+  #copie { display: block; }
+  #copie h1 { font-size: 16pt; margin-bottom: 4pt; }
+  #copie h2 { font-size: 13pt; margin: 14pt 0 6pt; }
+  #copie table { border-collapse: collapse; width: 100%; }
+  #copie td { border: 0.75pt solid #999; padding: 4pt 6pt; vertical-align: top; }
+  #copie td:first-child { width: 48%; }
+  #copie .petit { font-size: 9pt; color: #444; }
+  #copie p { margin: 0 0 6pt; }
+}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">← Outils de la formation</a>
+  <div>
+    <span class="step-label" id="stepLabel"></span>
+    <h1>Vos questionnaires de fin de formation</h1>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+  </div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</main>
+<footer id="pied">Rien n'est envoyé avant que vous cliquiez sur « Envoyer mes réponses ». En attendant, vos réponses restent sur cet appareil.</footer>
+<div id="copie"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var Q = {"evaluation":{"titre":"Questionnaire d'évaluation","intro":"Ce questionnaire évalue si la formation reçue a permis d'acquérir les objectifs pédagogiques.","objectifs":[{"n":1,"titre":"Objectif 1 : comprendre l'IA et l'utiliser en sécurité"},{"n":2,"titre":"Objectif 2 : chercher, régler et rédiger avec l'IA"}],"niveaux":["Acquis","Partiellement acquis"],"questions":[{"n":1,"obj":1,"q":"Une IA comme ChatGPT produit sa réponse :","r":["En recherchant la réponse exacte dans une base de données officielle","En copiant un texte écrit par un expert","En consultant les dossiers de la mairie","En prédisant la suite de texte la plus plausible, mot après mot"],"ok":"D"},{"n":2,"obj":1,"q":"Une IA vous donne un chiffre précis qui semble exact. Que faites-vous ?","r":["Je vérifie le chiffre dans sa source avant de l'utiliser","Je l'utilise directement : l'IA ne se trompe pas sur les chiffres","Je pose deux fois la question : si la réponse est la même, le chiffre est juste","Je l'arrondis pour limiter le risque d'erreur"],"ok":"A"},{"n":3,"obj":1,"q":"Une IA sait-elle ce qui s'est dit au dernier conseil municipal ?","r":["Oui, elle est mise à jour en temps réel","Oui, si vous êtes connecté avec un compte d'élu","Non, sauf si vous lui transmettez le compte rendu ou si elle le trouve en ligne","Non, aucune IA ne peut accéder à ce type d'information"],"ok":"C"},{"n":4,"obj":1,"q":"La même question posée deux fois à une IA :","r":["Donne toujours exactement la même réponse","Peut donner une réponse différente","Bloque la conversation","Donne une réponse plus fiable la seconde fois"],"ok":"B"},{"n":5,"obj":1,"q":"Dans le code couleur de vos documents, un document « rouge » est :","r":["Un document public, comme une délibération publiée","Un document interne, comme un projet de délibération","Un document urgent à traiter en priorité","Un document contenant des données personnelles, qui ne doit jamais être transmis à une IA"],"ok":"D"},{"n":6,"obj":1,"q":"Un document « orange » (document interne, par exemple un projet de délibération) peut être transmis :","r":["Uniquement à un outil validé par la mairie","À n'importe quelle IA gratuite","Jamais, dans aucun outil","À une IA, à condition d'effacer la date"],"ok":"A"},{"n":7,"obj":1,"q":"Le courrier d'un habitant mentionne son nom, son adresse et sa situation. Pouvez-vous le transmettre à une IA gratuite ?","r":["Oui, si je supprime seulement son nom","Oui, les IA gratuites ne conservent rien","Non : ce sont des données personnelles, protégées par le RGPD","Oui, si je le transmets depuis mon ordinateur personnel"],"ok":"C"},{"n":8,"obj":1,"q":"Selon l'AI Act, un texte rédigé avec l'IA et publié pour informer le public :","r":["Est interdit pour un élu","Doit indiquer qu'il a été généré par l'IA, sauf si vous l'avez relu et en assumez la responsabilité","Doit être validé par la préfecture","N'est soumis à aucune règle"],"ok":"B"},{"n":9,"obj":1,"q":"En cas de doute sur ce que vous pouvez transmettre à une IA, vous vous adressez :","r":["À l'IA elle-même","À l'éditeur de l'outil","À un collègue d'une autre commune","Au délégué à la protection des données (DPO) de la commune"],"ok":"D"},{"n":10,"obj":2,"q":"Pour trouver une information dans le compte rendu de 362 pages du conseil municipal, l'outil présenté en formation est :","r":["Un moteur de recherche classique","Un tableur","Gemini Notebook, qui répond à partir de vos documents","Un assistant à qui l'on ne transmet aucun document"],"ok":"C"},{"n":11,"obj":2,"q":"Dans une réponse de Gemini Notebook, les numéros qui apparaissent servent à :","r":["Afficher le passage du document d'où vient l'information","Noter la qualité de la réponse","Compter les mots de la réponse","Classer les documents par date"],"ok":"A"},{"n":12,"obj":2,"q":"Dans Gemini Notebook, un « carnet » est :","r":["Un agenda partagé avec les autres élus","Un bloc-notes à imprimer","Une copie de sauvegarde de votre tablette","Un classeur qui regroupe les documents d'un même sujet"],"ok":"D"},{"n":13,"obj":2,"q":"Le réglage de votre assistant avec Marion se fait :","r":["À chaque nouvelle demande","Une seule fois, dans les réglages de l'assistant","Chaque matin, avant de commencer","Uniquement sur un ordinateur de la mairie"],"ok":"B"},{"n":14,"obj":2,"q":"Avec Marion, vous indiquez à votre assistant :","r":["Le mot de passe de votre compte","Les coordonnées des habitants que vous rencontrez","Qui vous êtes, pour qui vous écrivez, votre ton et ce que vous évitez","La taille du texte à l'écran"],"ok":"C"},{"n":15,"obj":2,"q":"Pour vérifier que le réglage de votre assistant fonctionne, vous :","r":["Ouvrez une nouvelle conversation et posez une question test","Redémarrez votre tablette","Écrivez au service d'assistance de l'outil","Attendez 24 heures"],"ok":"A"},{"n":16,"obj":2,"q":"Les 4 ingrédients d'une bonne consigne sont :","r":["Mon nom, mon adresse, mon téléphone, ma signature","Un titre, une image, un lien, une date","La longueur, la police, la couleur, la mise en page","Ce que je veux, l'occasion et le public, les faits, le ton du jour"],"ok":"D"},{"n":17,"obj":2,"q":"« Fais-moi un discours pour la réunion de quartier. » Que manque-t-il à cette consigne ?","r":["Rien, elle est complète","La durée, le public, les faits et le ton du jour","Une formule de politesse","Le nom de l'assistant utilisé"],"ok":"B"},{"n":18,"obj":2,"q":"Avant de prononcer un discours préparé avec l'IA, vous devez :","r":["Le lire tel quel : il est prêt","Le faire relire par une autre IA","Vérifier les faits, vous assurer qu'il ne contient aucun délai ni montant non décidé, et le réécrire à votre voix","Le publier d'abord sur les réseaux sociaux"],"ok":"C"}]},"satisfaction":{"titre":"Questionnaire de satisfaction","criteres":[{"k":"lieu","presentiel":"Salle de formation","distanciel":"Conditions de la visio (connexion, son, image)"},{"k":"thematiques","l":"Thématiques abordées"},{"k":"intervenant","l":"Qualité de l'intervenant"},{"k":"echange","l":"Temps d'échange"},{"k":"rythme","l":"Animation et rythme de la formation"}],"niveaux":["Très satisfait(e)","Satisfait(e)","Pas satisfait(e)","Pas satisfait(e) du tout","Sans opinion"],"ouvertes":[{"k":"positifs","l":"Les points positifs"},{"k":"ameliorer","l":"Les points à améliorer"},{"k":"remarques","l":"Autres remarques"},{"k":"themes","l":"Autres thèmes de formation qui pourraient vous intéresser"}]}};
+
+  /* Sessions : la date, la modalité et l'intitulé figurent sur chaque bilan. */
+  var SESSIONS = {
+    "2026-12-05": { formation: "L'IA au service des élus", date: "5 décembre 2026", horaires: "Journée complète : 9 h-12 h et 13 h 30-16 h 30", modalite: "À distance (Zoom)", distanciel: true }
+  };
+  var SESSION_PAR_DEFAUT = "2026-12-05";
+  var FORMATEUR = "Julien Caudrelier";
+  /* Adresse de l'application Web Google qui reçoit les réponses (se termine par /exec). */
+  var ENDPOINT = "";
+
+  var NB = " ";
+  var params = new URLSearchParams(location.search);
+  var sid = SESSIONS.hasOwnProperty(params.get("s")) ? params.get("s") : SESSION_PAR_DEFAUT;
+  var S = SESSIONS[sid];
+  var KEY = "questionnaires-" + sid;
+  var E = Q.evaluation, SAT = Q.satisfaction;
+  var LETTRES = ["A", "B", "C", "D"];
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function nouvelId() {
+    var r = new Uint8Array(6);
+    (window.crypto || window.msCrypto).getRandomValues(r);
+    return "b" + Date.now().toString(36) + "-" + Array.prototype.map.call(r, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+  }
+  function vierge() {
+    var o = { id: nouvelId(), nom: "", fonction: "", email: "", ev: {}, notes: {}, ouv: {}, envoye: null };
+    return o;
+  }
+  function load() {
+    try { var v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && v.id) return v; } catch (e) {}
+    return vierge();
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+
+  var a = load();
+  var force = {};
+  var envoiEnCours = false;
+
+  function critereLabel(c) { return c.l || (S.distanciel ? c.distanciel : c.presentiel); }
+  function questionsObj(n) { return E.questions.filter(function (q) { return q.obj === n; }); }
+  function manquantes(n) { return questionsObj(n).filter(function (q) { return !a.ev["q" + q.n]; }); }
+  function notesManquantes() { return SAT.criteres.filter(function (c) { return !a.notes[c.k]; }); }
+
+  var STEPS = [
+    { label: "Bienvenue", render: rIntro },
+    { label: "Étape 1 sur 5 · Vous", render: rVous, check: checkVous },
+    { label: "Étape 2 sur 5 · Évaluation", render: function () { return rObjectif(1); }, check: function () { return checkObjectif(1); } },
+    { label: "Étape 3 sur 5 · Évaluation", render: function () { return rObjectif(2); }, check: function () { return checkObjectif(2); } },
+    { label: "Étape 4 sur 5 · Votre avis", render: rAvis, check: checkAvis },
+    { label: "Étape 5 sur 5 · Envoi", render: rEnvoi },
+    { label: "C'est envoyé", render: rMerci }
+  ];
+  var step = a.envoye ? 6 : (a.step > 0 && a.step < 6 ? a.step : 0);
+
+  /* ---------- écrans ---------- */
+
+  function rIntro() {
+    return '<h2 tabindex="-1">Deux questionnaires, un seul envoi</h2>' +
+      '<p class="lead">Pour terminer la journée, deux questionnaires courts, environ 10 minutes en tout.</p>' +
+      '<ol class="parts"><li><b>L\'évaluation</b> : 18 questions, une seule bonne réponse à chaque fois.</li><li><b>Votre avis sur la journée</b> : 5 critères et vos remarques.</li></ol>' +
+      '<dl class="session"><dt>Formation</dt><dd>' + esc(S.formation) + '</dd><dt>Date</dt><dd>' + esc(S.date) + '</dd><dt>Horaires</dt><dd>' + esc(S.horaires) + '</dd><dt>Modalité</dt><dd>' + esc(S.modalite) + '</dd></dl>' +
+      '<p class="help">Vos réponses sont gardées sur cet appareil à chaque clic : si la page se ferme, vous reprenez où vous en étiez.</p>' +
+      nav(false, "Commencer");
+  }
+
+  function rVous() {
+    return '<h2 tabindex="-1">Vous</h2>' +
+      champ("nom", "Nom et prénom", "text", "name", "Ex. : Marie Dupont", true) +
+      champ("fonction", "Fonction", "text", "organization-title", "Ex. : adjointe à la sécurité", true) +
+      champ("email", "E-mail (facultatif)", "email", "email", "Ex. : m.dupont@mairie.fr", false) +
+      '<div class="err" id="err" role="alert"></div>' + nav(true, "Suivant");
+  }
+  function champ(k, label, type, auto, ph, requis) {
+    return '<div class="field" data-field="' + k + '"><label for="f-' + k + '">' + esc(label) + '</label>' +
+      '<input type="' + type + '" id="f-' + k + '" data-k="' + k + '" autocomplete="' + auto + '" placeholder="' + esc(ph) + '" value="' + esc(a[k]) + '"' + (requis ? ' aria-required="true"' : "") + '></div>';
+  }
+
+  function rObjectif(n) {
+    var ob = E.objectifs[n - 1];
+    var h = '<h2 tabindex="-1">' + esc(ob.titre) + '</h2>';
+    if (n === 1) h += '<p class="help">' + esc(E.intro) + ' Choisissez une réponse par question.</p>';
+    h += '<div class="list">';
+    questionsObj(n).forEach(function (q) {
+      var k = "q" + q.n, val = a.ev[k] || "";
+      h += '<fieldset class="q" id="' + k + '"><legend>' + q.n + ". " + esc(q.q) + '</legend>';
+      q.r.forEach(function (txt, i) {
+        var L = LETTRES[i], on = val === L;
+        h += '<label class="opt' + (on ? " on" : "") + '"><input type="radio" name="' + k + '" value="' + L + '"' + (on ? " checked" : "") + '><span><span class="l">' + L + '.</span> ' + esc(txt) + '</span></label>';
+      });
+      h += '</fieldset>';
+    });
+    h += '</div><div id="manque" role="alert"></div>' + nav(true, "Suivant");
+    return h;
+  }
+
+  function rAvis() {
+    var h = '<h2 tabindex="-1">Votre avis sur la journée</h2><p class="help">' + esc(SAT.titre) + ' : une appréciation par critère, puis vos remarques si vous le souhaitez.</p><div class="list">';
+    SAT.criteres.forEach(function (c) {
+      var val = a.notes[c.k] || "";
+      h += '<fieldset class="q" id="n-' + c.k + '"><legend>' + esc(critereLabel(c)) + '</legend><div class="rate">';
+      SAT.niveaux.forEach(function (niv) {
+        var on = val === niv;
+        h += '<label class="' + (on ? "on" : "") + '"><input type="radio" name="n-' + c.k + '" value="' + esc(niv) + '"' + (on ? " checked" : "") + '>' + esc(niv) + '</label>';
+      });
+      h += '</div></fieldset>';
+    });
+    h += '</div>';
+    SAT.ouvertes.forEach(function (o) {
+      h += '<div class="field"><label for="o-' + o.k + '">' + esc(o.l) + '</label><textarea id="o-' + o.k + '" data-o="' + o.k + '" maxlength="3000">' + esc(a.ouv[o.k] || "") + '</textarea></div>';
+    });
+    h += '<div id="manque" role="alert"></div>' + nav(true, "Suivant");
+    return h;
+  }
+
+  function rEnvoi() {
+    var m1 = manquantes(1).length, m2 = manquantes(2).length, mn = notesManquantes().length;
+    var nbQ = E.questions.length - m1 - m2;
+    var h = '<h2 tabindex="-1">Vérifiez, puis envoyez</h2><ul class="recap">' +
+      ligneRecap(true, "Vous : " + esc(a.nom) + (a.fonction ? ", " + esc(a.fonction) : "")) +
+      ligneRecap(nbQ === E.questions.length, "Évaluation : " + nbQ + " questions sur " + E.questions.length + " ont une réponse") +
+      ligneRecap(mn === 0, "Votre avis : " + (SAT.criteres.length - mn) + " critères sur " + SAT.criteres.length + " ont une appréciation") +
+      '</ul>' +
+      '<p class="note">Vos réponses sont envoyées à votre formateur, ' + esc(FORMATEUR) + ', pour le suivi qualité de la formation (certification Qualiopi).</p>';
+    if (!ENDPOINT || ENDPOINT.indexOf("/exec") < 0) {
+      h += '<div class="warn"><b>L\'envoi n\'est pas encore ouvert.</b><span>Vos réponses restent gardées sur cet appareil. Vous pourrez les envoyer dès l\'ouverture, ou en garder une copie dès maintenant.</span></div>';
+    }
+    h += '<div class="status" id="status" role="status"></div>' +
+      '<div class="nav"><button type="button" class="btn" id="prev">Retour</button><button type="button" class="btn primary" id="send"' + (ENDPOINT.indexOf("/exec") < 0 ? " disabled" : "") + '>Envoyer mes réponses</button></div>' +
+      '<button type="button" class="linkbtn" id="print">Garder une copie (PDF)</button>';
+    return h;
+  }
+  function ligneRecap(ok, txt) { return '<li><span class="' + (ok ? "ok" : "ko") + '" aria-hidden="true">' + (ok ? "✓" : "!") + '</span><span>' + txt + '</span></li>'; }
+
+  function rMerci() {
+    var le = a.envoye && a.envoye.le ? new Date(a.envoye.le) : null;
+    return '<h2 tabindex="-1" class="merci">Merci, vos réponses sont bien arrivées.</h2>' +
+      (le ? '<p>Envoyées le ' + le.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + ' à ' + le.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + '.</p>' : "") +
+      '<p>Vous pouvez fermer cette page. Si vous voulez, gardez une copie de vos réponses.</p>' +
+      '<div class="nav"><button type="button" class="btn primary" id="print">Garder une copie (PDF)</button></div>' +
+      '<p class="help">Dans la fenêtre d\'impression, choisissez « Enregistrer au format PDF ».</p>' +
+      '<button type="button" class="linkbtn" id="other">Une autre personne remplit sur cet appareil</button>';
+  }
+
+  function nav(retour, suivant) {
+    return '<div class="nav">' + (retour ? '<button type="button" class="btn" id="prev">Retour</button>' : "") + '<button type="button" class="btn primary" id="next">' + suivant + '</button></div>';
+  }
+
+  /* ---------- contrôles ---------- */
+
+  function checkVous() {
+    var ok = true;
+    ["nom", "fonction"].forEach(function (k) {
+      var vide = !a[k].trim();
+      document.querySelector('[data-field="' + k + '"]').classList.toggle("manque", vide);
+      if (vide) ok = false;
+    });
+    $("err").textContent = ok ? "" : "Indiquez votre nom et prénom, et votre fonction.";
+    if (!ok) (a.nom.trim() ? $("f-fonction") : $("f-nom")).focus();
+    return ok;
+  }
+  function checkObjectif(n) {
+    var m = manquantes(n);
+    document.querySelectorAll(".q").forEach(function (f) { f.classList.remove("manque"); });
+    if (!m.length || force["o" + n]) return true;
+    m.forEach(function (q) { $("q" + q.n).classList.add("manque"); });
+    avertir(m.length === 1 ? "La question " + m[0].n + " est sans réponse." : m.length + " questions sans réponse : " + m.map(function (q) { return q.n; }).join(", ") + ".", "o" + n, "q" + m[0].n);
+    return false;
+  }
+  function checkAvis() {
+    var m = notesManquantes();
+    document.querySelectorAll(".q").forEach(function (f) { f.classList.remove("manque"); });
+    if (!m.length || force.avis) return true;
+    m.forEach(function (c) { $("n-" + c.k).classList.add("manque"); });
+    avertir(m.length === 1 ? "Un critère est sans appréciation : « " + critereLabel(m[0]) + " »." : m.length + " critères sont sans appréciation.", "avis", "n-" + m[0].k);
+    return false;
+  }
+  function avertir(msg, cle, focusId) {
+    var aide = cle === "avis" ? "Répondez-y (le choix « Sans opinion » existe), ou continuez sans appréciation." : "Répondez-y, ou continuez : une question sans réponse compte comme fausse.";
+    $("manque").innerHTML = '<div class="warn"><b>' + esc(msg) + '</b><span>' + esc(aide) + '</span><button type="button" class="btn" id="forcer" data-cle="' + cle + '">Continuer quand même</button></div>';
+    var f = $(focusId); if (f) { f.scrollIntoView({ block: "center", behavior: "smooth" }); var i = f.querySelector("input"); if (i) i.focus({ preventScroll: true }); }
+  }
+
+  /* ---------- envoi ---------- */
+
+  function payload() {
+    var ev = {}, notes = {}, sat = { notes: notes };
+    E.questions.forEach(function (q) { ev["q" + q.n] = a.ev["q" + q.n] || ""; });
+    SAT.criteres.forEach(function (c) { notes[c.k] = a.notes[c.k] || ""; });
+    SAT.ouvertes.forEach(function (o) { sat[o.k] = (a.ouv[o.k] || "").trim(); });
+    return {
+      v: 1, id: a.id, site: "",
+      session: { id: sid, formation: S.formation, date: S.date, modalite: S.modalite, distanciel: !!S.distanciel },
+      participant: { nom: a.nom.trim(), fonction: a.fonction.trim(), email: a.email.trim() },
+      evaluation: ev, satisfaction: sat
+    };
+  }
+
+  function attendre(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* Envoi en trois temps : envoi normal ; s'il échoue, on vérifie auprès de Google si la réponse est
+     arrivée quand même ; sinon, second envoi sans lecture de la réponse, puis nouvelle vérification. */
+  function envoyer() {
+    if (envoiEnCours) return;
+    envoiEnCours = true;
+    var btn = $("send"), st = $("status");
+    btn.disabled = true; btn.textContent = "Envoi en cours…";
+    st.className = "status"; st.textContent = "";
+    var corps = JSON.stringify(payload());
+    posterLisible(corps)
+      .catch(function () {
+        return verifier().then(function (recu) {
+          if (recu) return true;
+          return fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: corps })
+            .catch(function () {})
+            .then(function () { return attendre(2500); })
+            .then(verifier)
+            .then(function (recu2) { if (!recu2) throw new Error("non reçu"); return true; });
+        });
+      })
+      .then(function () {
+        a.envoye = { le: new Date().toISOString(), id: a.id };
+        save(); envoiEnCours = false; go(6);
+      })
+      .catch(function (e) {
+        envoiEnCours = false;
+        btn.disabled = false; btn.textContent = "Réessayer l'envoi";
+        st.innerHTML = '<div class="warn"><b>L\'envoi n\'a pas abouti.</b><span>Vérifiez votre connexion internet, puis réessayez. Vos réponses sont toujours gardées sur cet appareil.</span><span>Si cela continue, gardez une copie (PDF) et envoyez-la à votre formateur.</span></div>';
+        if (window.console) console.warn("Envoi :", e);
+      });
+  }
+
+  function posterLisible(corps) {
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
+    return fetch(ENDPOINT, { method: "POST", body: corps, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        clearTimeout(t);
+        if (!r || !r.ok) throw new Error(r && r.erreur ? r.erreur : "réponse inattendue");
+        return true;
+      }, function (e) { clearTimeout(t); throw e; });
+  }
+
+  /* Demande à Google si cette réponse (identifiant) est bien enregistrée. */
+  function verifier() {
+    return new Promise(function (resolve) {
+      var cb = "verif_" + Date.now().toString(36) + Math.floor(Math.random() * 1e6);
+      var sc = document.createElement("script"), fini = false;
+      var t = setTimeout(function () { fin(false); }, 15000);
+      function fin(v) {
+        if (fini) return; fini = true; clearTimeout(t);
+        try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+        if (sc.parentNode) sc.parentNode.removeChild(sc);
+        resolve(v);
+      }
+      window[cb] = function (r) { fin(!!(r && r.recu)); };
+      sc.onerror = function () { fin(false); };
+      sc.src = ENDPOINT + "?verifier=" + encodeURIComponent(a.id) + "&callback=" + cb;
+      document.head.appendChild(sc);
+    });
+  }
+
+  /* ---------- copie à imprimer ou enregistrer en PDF ---------- */
+
+  function copie() {
+    var h = '<h1>' + esc(S.formation) + ' · bilan de fin de formation</h1>' +
+      '<p class="petit">' + esc(S.date) + ' · ' + esc(S.modalite) + '</p>' +
+      '<table><tr><td>Nom et prénom</td><td>' + esc(a.nom) + '</td></tr><tr><td>Fonction</td><td>' + esc(a.fonction) + '</td></tr><tr><td>E-mail</td><td>' + esc(a.email) + '</td></tr></table>' +
+      '<h2>' + esc(E.titre) + '</h2>';
+    E.objectifs.forEach(function (ob) {
+      h += '<p><b>' + esc(ob.titre) + '</b></p><table>';
+      questionsObj(ob.n).forEach(function (q) {
+        var r = a.ev["q" + q.n];
+        h += '<tr><td>' + q.n + '. ' + esc(q.q) + '</td><td>' + (r ? r + '. ' + esc(q.r[LETTRES.indexOf(r)]) : "Sans réponse") + '</td></tr>';
+      });
+      h += '</table>';
+    });
+    h += '<h2>' + esc(SAT.titre) + '</h2><table>';
+    SAT.criteres.forEach(function (c) { h += '<tr><td>' + esc(critereLabel(c)) + '</td><td>' + esc(a.notes[c.k] || "Sans réponse") + '</td></tr>'; });
+    h += '</table>';
+    SAT.ouvertes.forEach(function (o) { h += '<p><b>' + esc(o.l) + '</b><br>' + (a.ouv[o.k] ? esc(a.ouv[o.k]).replace(/\n/g, "<br>") : "Sans réponse") + '</p>'; });
+    h += '<p class="petit">' + (a.envoye ? "Réponses envoyées le " + new Date(a.envoye.le).toLocaleString("fr-FR") + "." : "Copie faite avant l'envoi : ces réponses ne sont pas encore envoyées.") + '</p>';
+    $("copie").innerHTML = h;
+    window.print();
+  }
+
+  /* ---------- navigation ---------- */
+
+  function render() {
+    var s = STEPS[step];
+    $("stepLabel").textContent = s.label;
+    var p = "";
+    for (var i = 1; i <= 5; i++) p += '<span class="' + (i <= Math.min(step, 5) ? "on" : "") + '"></span>';
+    $("progress").innerHTML = step === 0 ? "" : p;
+    $("panel").innerHTML = s.render();
+    $("pied").textContent = step === 6
+      ? "Vos réponses sont chez votre formateur. Une copie reste sur cet appareil, pour la garder en PDF."
+      : "Rien n'est envoyé avant que vous cliquiez sur « Envoyer mes réponses ». En attendant, vos réponses restent sur cet appareil.";
+  }
+  function go(n) {
+    step = n;
+    if (n < 6) { a.step = n; save(); }
+    render(); window.scrollTo(0, 0);
+    var h = document.querySelector("#panel h2"); if (h) h.focus({ preventScroll: true });
+  }
+
+  var panel = $("panel");
+  panel.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.dataset.k) { a[t.dataset.k] = t.value; save(); var f = t.closest(".field"); if (f && t.value.trim()) f.classList.remove("manque"); }
+    if (t.dataset.o) { a.ouv[t.dataset.o] = t.value; save(); }
+  });
+  panel.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.type !== "radio") return;
+    if (/^q\d+$/.test(t.name)) a.ev[t.name] = t.value;
+    else if (t.name.indexOf("n-") === 0) a.notes[t.name.slice(2)] = t.value;
+    save();
+    var grp = t.closest("fieldset");
+    grp.classList.remove("manque");
+    grp.querySelectorAll("label").forEach(function (l) { l.classList.toggle("on", l.contains(t)); });
+  });
+  panel.addEventListener("click", function (e) {
+    var id = e.target.id;
+    if (id === "next") { var s = STEPS[step]; if (!s.check || s.check()) go(step + 1); }
+    else if (id === "prev") go(Math.max(0, step - 1));
+    else if (id === "forcer") { force[e.target.dataset.cle] = true; go(step + 1); }
+    else if (id === "send") envoyer();
+    else if (id === "print") copie();
+    else if (id === "other") { if (window.confirm("Effacer les réponses gardées sur cet appareil et commencer un nouveau questionnaire ?")) { a = vierge(); force = {}; save(); go(0); } }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
