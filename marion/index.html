@@ -162,11 +162,11 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
   var PROJETS = {
     ton: {
       name: "Mon ton", hint: "Partie 1 · écrire avec votre ton",
-      files: "2 à 5 de vos contenus : discours, publications, éditos (PDF, Word ou texte).",
-      filesHelp: "Peu de textes ? Dictez 2 minutes « comme au marché », puis ajoutez le texte.",
+      files: "2 à 5 de vos contenus (discours, publications, éditos), réunis dans un seul document ou collés en texte.",
+      filesHelp: "Peu de textes ? Dictez 2 minutes « comme au marché », puis collez le texte.",
       block: [
         "Dans ce projet « Mon ton »",
-        "Les fichiers de ce projet sont mes contenus : discours, publications, éditos.",
+        "Les sources de ce projet sont mes contenus : discours, publications, éditos.",
         "Écris toujours avec mon ton, tel qu'il ressort de ces contenus : mon registre, la longueur de mes phrases, ma façon d'ouvrir et de conclure, mes mots habituels.",
         "Ne retiens que ce qui revient dans au moins deux contenus. Puise dans mes mots habituels sans tout placer, et ne recopie aucune phrase entière.",
         "Ces contenus servent de modèle pour le ton seulement : n'en reprends ni les faits, ni les chiffres, ni les noms. Les faits, je te les donne dans ma demande."
@@ -174,15 +174,15 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
       warn: "Dans vos contenus, retirez les noms des personnes et gardez leur rôle (« la présidente du comité des fêtes »)."
     },
     opposition: {
-      name: "Opposition", hint: "Partie 2 · vous entraîner",
-      files: "votre discours et 3 ou 4 documents publics de l'opposition : procès-verbaux, transcriptions de séances, articles, tribunes.",
-      filesHelp: "Une vidéo de séance ? Sur YouTube : « …plus » sous la vidéo, puis « Afficher la transcription ». Copiez le texte dans un fichier.",
+      name: "Opposition", hint: "Partie 2 · vous entraîner", prep: true,
+      files: "le contexte de l'opposition rédigé par Sacha, et votre discours de la partie 1 : en texte collé ou dans un document.",
       block: [
         "Dans ce projet « Opposition »",
-        "Les fichiers de ce projet sont mon discours et des documents publics de l'opposition : procès-verbaux, transcriptions de séances, articles, tribunes.",
-        "Quand je te le demande, joue un élu de ce groupe d'opposition, en séance du conseil municipal : ferme mais courtois. Appuie-toi sur leurs arguments et leurs mots, au nom du groupe : ne nomme personne et n'imite aucune personne réelle.",
-        "Pose-moi une seule objection à la fois, la plus probable en séance, puis attends ma réponse.",
-        "Quand j'écris « Stop », sors du rôle et fais le bilan : ce qui a convaincu, ce qui m'a fragilisé, et une meilleure formulation de ma réponse la plus faible, avec mon ton."
+        "Les sources de ce projet sont le contexte de l'opposition, tiré de documents publics, et mon discours.",
+        "Quand je te demande ce que vont dire les opposants, joue un élu de ce groupe d'opposition, en séance du conseil municipal : ferme mais courtois. Appuie-toi sur le contexte (arguments, chiffres, mots, ton), au nom du groupe : ne nomme personne et n'imite aucune personne réelle.",
+        "Pose-moi une seule objection à la fois, la plus probable, puis attends ma réponse.",
+        "Quand j'écris « Stop », sors du rôle et fais le bilan : ce qui a convaincu, ce qui m'a fragilisé, et une meilleure formulation de ma réponse la plus faible, avec mon ton.",
+        "Quand je te demande mon antisèche, sors du rôle et liste les 5 objections les plus probables, de la plus difficile à la plus facile, en une phrase chacune."
       ],
       warn: "Seulement des documents publics, et aucun message d'habitant. Les vrais arguments, jamais une vraie personne."
     }
@@ -191,17 +191,17 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
   var PROJ = {
     chatgpt: { kind: "le projet", steps: function (p) { return [
       "Dans la barre latérale, survolez « Projets », puis cliquez sur « + ». Nommez le projet « " + p + " », puis « Créer un projet ».",
-      "Ajoutez vos fichiers aux sources du projet : onglet « Sources » ou, selon la version, menu « ••• » en haut à droite, puis « Paramètres du projet ».",
+      "Ajoutez vos sources, en fichier ou en texte collé : onglet « Sources » du projet ou, selon la version, menu « ••• » en haut à droite, puis « Paramètres du projet ».",
       "Menu « ••• » en haut à droite, puis « Paramètres du projet » : collez le texte dans « Instructions », puis enregistrez."
-    ]; }, note: "Version gratuite : 5 fichiers par projet. Dans ChatGPT, les instructions du projet remplacent votre réglage du matin : ce texte reprend les deux." },
+    ]; }, note: "Version gratuite : 5 fichiers par projet et 3 fichiers importés par jour. Réunissez vos contenus dans un seul document, ou collez leur texte. Dans ChatGPT, les instructions du projet remplacent votre réglage du matin : ce texte reprend les deux." },
     claude: { kind: "le projet", steps: function (p) { return [
       "Dans la barre latérale, cliquez sur « Projets », puis « + Nouveau projet ». Nommez le projet « " + p + " », puis créez-le.",
-      "Ajoutez vos fichiers avec le bouton « + » des connaissances du projet.",
+      "Ajoutez vos sources, en fichier ou en texte, avec le bouton « + » des connaissances du projet.",
       "Cliquez sur « Définir les instructions du projet », collez le texte, puis « Enregistrer les instructions »."
     ]; }, note: "Version gratuite : 5 projets au maximum." },
     gemini: { kind: "la compétence", steps: function (p) { return [
       "Cliquez sur « Paramètres et aide », en bas à gauche, puis « Compétences ». Créez une compétence (« Créer manuellement ») et nommez-la « " + p + " ».",
-      "Collez le texte dans ses instructions, ajoutez vos fichiers, puis enregistrez.",
+      "Collez le texte dans ses instructions, ajoutez vos sources, puis enregistrez.",
       "Dans une conversation, tapez « / », puis choisissez la compétence « " + p + " »."
     ]; }, note: "Dans Gemini, l'équivalent d'un projet s'appelle une compétence : elle remplace les Gems. Les libellés peuvent varier selon votre version." },
     copilot: { kind: "le projet", steps: function (p) { return [
@@ -215,7 +215,7 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
       "Cliquez sur « Personnaliser » (« Instructions et contexte du Projet ») : collez le texte, puis enregistrez."
     ]; } }
   };
-  var CONSIGNES_ROLE = "../consignes/#jeu-de-role";
+  var CONSIGNES_CONTEXTE = "../consignes/#contexte-opposition";
   var PASTE = (/Mac|iPhone|iPad/i.test(navigator.platform || "") || /Mac OS X/.test(navigator.userAgent || "")) ? "Cmd+V" : "Ctrl+V";
   var HASH_PROJET = { "#ton": "ton", "#opposition": "opposition" };
   function hashMode() { var h = location.hash; return h === "#projets" || HASH_PROJET[h] ? "projets" : "reglage"; }
@@ -340,16 +340,17 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
     var p = PROJETS[a.projet], tool = TOOLS[a.tool], pj = PROJ[a.tool];
     var h = '<div class="field"><span class="lbl">Votre projet</span>' + chipRow("projet", PROJETS, a.projet, function (o) { return o.hint; }) + "</div>";
     h += '<div class="field"><span class="lbl">Votre assistant</span>' + chipRow("tool", TOOLS, a.tool, function (o) { return o.hint || ""; }) + "</div>";
+    if (p && p.prep) h += '<div class="field"><span class="lbl">' + esc(typo("Avant le projet : Sacha prépare le contexte")) + '</span><ol class="steps"><li>' + esc(typo("Ouvrez votre carnet du matin dans Gemini Notebook, avec la vidéo du conseil et les décisions.")) + '</li><li>Collez la <a href="' + CONSIGNES_CONTEXTE + '">' + esc(typo("consigne de Sacha « Préparer le contexte de l'opposition »")) + '</a>' + esc(typo(", puis copiez sa réponse : elle devient une source du projet.")) + '</li></ol><p class="help">' + esc(typo("Pas de vidéo dans le carnet ? Ajoutez d'abord le lien YouTube de la séance comme source.")) + '</p></div>';
     if (reglageVide()) h += '<p class="note">Pas de réglage du matin sur cet appareil ? Faites d\'abord l\'onglet « Matin · Votre réglage » : le texte du projet le reprend. Sinon, il contient seulement les garde-fous et la partie du projet.</p>';
     if (p && tool && pj) {
       var steps = pj.steps(p.name);
       h += '<div class="field"><span class="lbl">' + esc(typo("Créer " + pj.kind + " « " + p.name + " » dans " + tool.name + " : " + steps.length + " étapes")) + '</span><ol class="steps">' + steps.map(function (x) { return "<li>" + esc(typo(x)) + "</li>"; }).join("") + "</ol>" +
-        '<p class="help"><b>Fichiers à ajouter\u00a0:</b> ' + esc(typo(p.files)) + "</p>" + (p.filesHelp ? '<p class="help">' + esc(typo(p.filesHelp)) + "</p>" : "") +
+        '<p class="help"><b>Sources à ajouter\u00a0:</b> ' + esc(typo(p.files)) + "</p>" + (p.filesHelp ? '<p class="help">' + esc(typo(p.filesHelp)) + "</p>" : "") +
         (pj.note ? '<p class="note">' + esc(typo(pj.note)) + "</p>" : "") + "</div>";
       h += blockHTML("b1", "Les instructions du projet « " + p.name + " »", projetText(a.projet));
       h += '<p class="aide">Une aide pour démarrer, pas une science exacte\u00a0: relisez et adaptez à votre façon.</p>';
       if (a.projet === "ton") h += '<div class="field"><span class="lbl">Testez dans une nouvelle conversation du projet</span><div class="tests"><div>« Écris trois phrases pour accueillir les nouveaux habitants. »</div></div><span class="help">Ça ne sonne pas comme vous ? Ajoutez un contenu, ou retouchez les instructions, puis recollez-les.</span></div>';
-      else h += '<div class="field"><span class="lbl">Lancez l\'entraînement</span><div class="tests"><div>Dans une nouvelle conversation du projet, collez le premier message préparé dans <a href="' + CONSIGNES_ROLE + '">Consignes, situation « S\'entraîner face à l\'opposition »</a>.</div></div><span class="help">Écrivez « Stop » pour sortir du rôle et lire le bilan.</span></div>';
+      else h += '<div class="field"><span class="lbl">Dans une nouvelle conversation du projet, demandez</span><div class="tests"><div>« Que vont dire les opposants ? »</div></div><span class="help">' + esc(typo("Répondez à chaque objection. Écrivez « Stop » pour le bilan, puis demandez « Prépare mon antisèche ».")) + '</span></div>';
     }
     if (p) h += '<div class="warn">' + esc(typo(p.warn)) + "</div>";
     h += '<div class="status" id="status" role="status"></div><textarea class="fallback" id="fallback" hidden readonly aria-label="Texte à sélectionner"></textarea>';
