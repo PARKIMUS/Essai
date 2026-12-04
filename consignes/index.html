@@ -155,8 +155,7 @@ body.with-bar { padding-bottom: 130px; }
     { id: "pauline", name: "Pauline rédige vos textes", desc: "Discours, courrier, publication, compte rendu", where: "<b>Où coller :</b> dans <b>votre assistant</b> réglé avec Marion (ChatGPT, Claude, Gemini, Copilot ou Mistral Vibe). Pour écrire avec votre ton : dans une conversation de votre <a href=\"../marion/#ton\">projet « Mon ton »</a>." }
   ];
   var WHERE_WEB = "<b>Où coller :</b> dans votre assistant avec la <b>recherche web</b> activée, ou dans la recherche web de <b>Gemini Notebook</b>. Ouvrez ensuite chaque lien pour vérifier.";
-  var WHERE_ROLE = "<b>Où coller :</b> dans une <b>nouvelle conversation de votre projet « Opposition »</b> (ses instructions : <a href=\"../marion/#opposition\">Marion, onglet « Vos projets »</a>). Répondez à chaque objection. Écrivez « Stop » pour le bilan.<br><b>Ensuite :</b> <a href=\"#antiseche\">« Préparer votre antisèche »</a>.";
-  var WHERE_ANTI = "<b>Où coller :</b> dans la <b>même conversation</b> que le jeu de rôle, après le bilan.";
+  var WHERE_CONTEXTE = "<b>Où coller :</b> dans <b>Gemini Notebook</b>, dans votre carnet du matin avec la vidéo du conseil et les décisions : dans la zone de discussion, en bas. Collez la consigne, puis Entrée. Pas de vidéo dans le carnet ? Ajoutez d'abord le lien YouTube de la séance comme source.<br><b>Ensuite :</b> copiez la réponse de Sacha et collez-la dans les sources de votre <a href=\"../marion/#opposition\">projet « Opposition »</a> (Marion, onglet « Vos projets »).";
   var GUARDS = "N'invente aucun chiffre, aucun nom, aucune date ni référence juridique : si une information manque, écris [À VÉRIFIER].\nNe prends aucun engagement au nom de la commune : ni délai, ni montant, ni décision.";
   var TONS = ["Celui réglé avec Marion", "Plus solennel", "Plus chaleureux", "Plus factuel", "Plus simple"];
 
@@ -217,6 +216,24 @@ body.with-bar { padding-bottom: 130px; }
           "Utilise uniquement des sources officielles ou publiques reconnues (ministères, INSEE, préfecture, collectivités).\n" +
           "Pour chaque chiffre : la valeur, l'année, la source et le lien.\nSi tu ne trouves pas de chiffre fiable, dis-le au lieu d'estimer.";
       } },
+    { id: "contexte-opposition", role: "sacha", t: "Préparer le contexte de l'opposition", where: WHERE_CONTEXTE,
+      warn: "Seulement des documents publics : vidéos des séances, procès-verbaux, décisions, articles, tribunes.",
+      fields: [
+        { k: "sujet", l: "Le sujet de votre discours", opt: true, ph: "Ex. : l'aire de jeux de la rue des Écoles", help: "Sacha commence par ce sujet." },
+        { k: "groupe", l: "Le groupe d'opposition", opt: true, ph: "Ex. : le groupe « Agir ensemble »", help: "Utile s'il y a plusieurs groupes d'opposition." }
+      ],
+      build: function (v, o) {
+        var s = o("sujet"), g = o("groupe");
+        return "Je prépare un jeu de rôle : une IA jouera l'opposition pour m'entraîner avant une séance du conseil municipal" + (s ? " sur " + s : "") + ".\n" +
+          "À partir des sources de ce carnet (vidéos des séances, procès-verbaux, décisions), rédige le contexte " + (g ? "du groupe d'opposition « " + g + " »" : "de l'opposition") + ". Il servira de source à cette IA :\n" +
+          "- ses positions, par thème" + (s ? ", en commençant par " + s : "") + " ;\n" +
+          "- ses objections les plus fréquentes et les chiffres qu'elle avance ;\n" +
+          "- les mots et les expressions qui reviennent ;\n" +
+          "- son ton : son registre, sa façon d'argumenter et de relancer ;\n" +
+          "- les points d'accord possibles.\n" +
+          "Cite la source de chaque élément (la séance et sa date). N'ajoute rien qui ne soit pas dans les sources.\n" +
+          "Parle de l'opposition comme d'un groupe : ne nomme personne. Une page au plus.";
+      } },
     // ---- Pauline
     { id: "discours", role: "pauline", t: "Préparer un discours",
       fields: [
@@ -230,21 +247,6 @@ body.with-bar { padding-bottom: 130px; }
         var m = lines(o("messages")), msg = m.length ? m.map(function (x) { return "- " + x; }).join("\n") : "- " + v("messages");
         return "Rédige un discours de " + v("duree") + " (environ " + words(o("duree")) + " mots) pour " + v("occasion") + ", devant " + v("public") + ".\n" +
           "Messages à faire passer :\n" + msg + "\n" + faits(o) + tonLine(o) + "Phrases courtes, faciles à dire à voix haute.";
-      } },
-    { id: "jeu-de-role", role: "pauline", t: "S'entraîner face à l'opposition", where: WHERE_ROLE, noGuard: true, dest: "une nouvelle conversation de votre projet « Opposition »",
-      fields: [
-        { k: "sujet", l: "Le sujet de votre discours", ph: "Ex. : l'aire de jeux de la rue des Écoles" },
-        { k: "opposant", l: "L'opposant", type: "select", opts: ["ferme mais courtois", "plus offensif", "plus conciliant"], help: "Changez seulement pour corser ou adoucir l'entraînement." }
-      ],
-      build: function (v, o) {
-        var op = o("opposant"), dur = op && op !== "ferme mais courtois" ? "Pour cet entraînement, sois " + op + ".\n" : "";
-        return "Commençons l'entraînement : je présente " + v("sujet") + " en séance du conseil municipal.\n" + dur +
-          "Joue l'opposant, comme prévu dans les instructions du projet, et pose ta première objection.";
-      } },
-    { id: "antiseche", role: "pauline", t: "Préparer votre antisèche", where: WHERE_ANTI, noGuard: true, dest: "la conversation du jeu de rôle",
-      fields: [],
-      build: function () {
-        return "Sors du rôle. À partir des documents de l'opposition et de mon discours, liste les 5 objections les plus probables, de la plus difficile à la plus facile, en une phrase chacune.";
       } },
     { id: "mot", role: "pauline", t: "Rédiger un mot court",
       fields: [
@@ -423,7 +425,7 @@ body.with-bar { padding-bottom: 130px; }
   if (!role(state.role) || !CASES.some(function (c) { return c.id === state.cas && c.role === state.role; })) state = { role: "sacha", cas: "resume" };
   // Lien direct vers une situation : …/consignes/#ton, …/consignes/#discours
   function fromHash() {
-    var h = location.hash.replace("#", ""); h = { "ton": "discours", "fiche-opposition": "jeu-de-role" }[h] || h;
+    var h = location.hash.replace("#", ""); h = { "ton": "discours", "fiche-opposition": "contexte-opposition", "jeu-de-role": "contexte-opposition", "antiseche": "contexte-opposition" }[h] || h;
     var c = CASES.filter(function (x) { return x.id === h; })[0];
     if (!c) return false;
     state = { role: c.role, cas: c.id }; remember(); return true;
