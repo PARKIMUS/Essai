@@ -97,6 +97,7 @@ input[type="text"]::placeholder { color: var(--ink-soft); opacity: .8; }
 @media (prefers-reduced-motion: no-preference) { .card.anim { animation: pop .45s ease-out; } @keyframes pop { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } } }
 .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 .tools .chip { text-align: center; }
+.tools.larges { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; }
 .block { display: flex; flex-direction: column; gap: 10px; }
 .block .bh { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -112,6 +113,7 @@ input[type="text"]::placeholder { color: var(--ink-soft); opacity: .8; }
 .panel a { color: var(--accent); font-weight: 700; }
 .back { color: var(--accent); font-weight: 700; font-size: .95rem; text-decoration: none; align-self: flex-start; }
 footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24px auto 0; }
+footer a { color: var(--accent); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -138,16 +140,26 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
     <pre id="previewText"></pre>
   </aside>
 </div>
-<footer>Rien n'est envoyé : vos réponses restent sur votre appareil. Ce réglage concerne vous seul ; n'y mettez rien sur des habitants.</footer>
+<footer>Rien n'est envoyé : vos réponses restent sur votre appareil. Ce réglage concerne vous seul ; n'y mettez rien sur des habitants. <a data-version hidden></a></footer>
 
+<script src="../collectivite.js"></script>
 <script>
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
 
-  var FONCTIONS = ["Maire", "Adjoint au maire", "Adjointe au maire", "Conseiller municipal", "Conseillère municipale"];
-  var PUBLICS = ["les habitants de tous âges", "les membres des commissions", "le conseil municipal", "la presse", "les associations", "les agents de la ville"];
+  // Commune par défaut, département avec « ?departement » (voir ../collectivite.js). T(commune, département) donne le texte de la version ouverte.
+  var C = window.COLLECTIVITE || { departement: false, choix: function (commune) { return commune; }, lien: function (adresse) { return adresse; } };
+  var DEP = C.departement, T = C.choix;
+
+  var FONCTIONS = T(
+    ["Maire", "Adjoint au maire", "Adjointe au maire", "Conseiller municipal", "Conseillère municipale"],
+    ["Conseiller départemental", "Conseillère départementale", "Vice-président du conseil départemental", "Vice-présidente du conseil départemental", "Président du conseil départemental", "Présidente du conseil départemental"]);
+  var PLACES = ["Majorité", "Minorité"];
+  var PUBLICS = T(
+    ["les habitants de tous âges", "les membres des commissions", "le conseil municipal", "la presse", "les associations", "les agents de la ville"],
+    ["les habitants du canton", "les membres des commissions", "l'assemblée départementale", "les maires du canton", "la presse", "les associations", "les agents du Département"]);
   var TONS = ["clair", "chaleureux", "direct", "factuel", "bienveillant", "solennel", "concis", "pédagogue", "rassurant", "engagé"];
   var EVITER = ["le jargon administratif", "les anglicismes", "les formules toutes faites comme « dans les meilleurs délais »", "les phrases trop longues", "un ton trop familier"];
   var TOOLS = {
@@ -159,34 +171,63 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
   };
   // Onglet « Vos projets » : un projet par usage, avec ses fichiers et ses instructions.
   // Le texte du projet reprend le réglage du matin : dans ChatGPT, les instructions du projet remplacent les instructions personnalisées.
-  var PROJETS = {
-    ton: {
-      name: "Mon ton", hint: "Partie 1 · écrire avec votre ton",
-      files: "2 à 5 de vos contenus (discours, publications, éditos), réunis dans un seul document ou collés en texte.",
-      filesHelp: "Peu de textes ? Dictez 2 minutes « comme au marché », puis collez le texte.",
-      block: [
-        "Dans ce projet « Mon ton »",
-        "Les sources de ce projet sont mes contenus : discours, publications, éditos.",
-        "Écris toujours avec mon ton, tel qu'il ressort de ces contenus : mon registre, la longueur de mes phrases, ma façon d'ouvrir et de conclure, mes mots habituels.",
-        "Ne retiens que ce qui revient dans au moins deux contenus. Puise dans mes mots habituels sans tout placer, et ne recopie aucune phrase entière.",
-        "Ces contenus servent de modèle pour le ton seulement : n'en reprends ni les faits, ni les chiffres, ni les noms. Les faits, je te les donne dans ma demande."
-      ],
-      warn: "Dans vos contenus, retirez les noms des personnes et gardez leur rôle (« la présidente du comité des fêtes »)."
-    },
-    opposition: {
-      name: "Opposition", hint: "Partie 2 · vous entraîner", prep: true,
-      files: "le contexte de l'opposition rédigé par Sacha, et votre discours de la partie 1 : en texte collé ou dans un document.",
-      block: [
-        "Dans ce projet « Opposition »",
-        "Les sources de ce projet sont le contexte de l'opposition, tiré de documents publics, et mon discours.",
-        "Quand je te demande ce que vont dire les opposants, joue un élu de ce groupe d'opposition, en séance du conseil municipal : ferme mais courtois. Appuie-toi sur le contexte (arguments, chiffres, mots, ton), au nom du groupe : ne nomme personne et n'imite aucune personne réelle.",
-        "Pose-moi une seule objection à la fois, la plus probable, puis attends ma réponse.",
-        "Quand j'écris « Stop », sors du rôle et fais le bilan : ce qui a convaincu, ce qui m'a fragilisé, et une meilleure formulation de ma réponse la plus faible, avec mon ton.",
-        "Quand je te demande mon antisèche, sors du rôle et liste les 5 objections les plus probables, de la plus difficile à la plus facile, en une phrase chacune."
-      ],
-      warn: "Seulement des documents publics, et aucun message d'habitant. Les vrais arguments, jamais une vraie personne."
-    }
+  var PROJET_TON = {
+    name: "Mon ton", hint: "Partie 1 · écrire avec votre ton",
+    files: T("2 à 5 de vos contenus (discours, publications, éditos), réunis dans un seul document ou collés en texte.", "2 à 5 de vos contenus (interventions, tribunes, publications), réunis dans un seul document ou collés en texte."),
+    filesHelp: "Peu de textes ? Dictez 2 minutes « comme au marché », puis collez le texte.",
+    block: function () { return [
+      "Dans ce projet « Mon ton »",
+      T("Les sources de ce projet sont mes contenus : discours, publications, éditos.", "Les sources de ce projet sont mes contenus : interventions, tribunes, publications."),
+      "Écris toujours avec mon ton, tel qu'il ressort de ces contenus : mon registre, la longueur de mes phrases, ma façon d'ouvrir et de conclure, mes mots habituels.",
+      "Ne retiens que ce qui revient dans au moins deux contenus. Puise dans mes mots habituels sans tout placer, et ne recopie aucune phrase entière.",
+      "Ces contenus servent de modèle pour le ton seulement : n'en reprends ni les faits, ni les chiffres, ni les noms. Les faits, je te les donne dans ma demande."
+    ]; },
+    essai: { titre: "Testez dans une nouvelle conversation du projet", phrase: T("« Écris trois phrases pour accueillir les nouveaux habitants. »", "« Écris trois phrases pour accueillir de nouveaux habitants sur le canton. »"), aide: "Ça ne sonne pas comme vous ? Ajoutez un contenu, ou retouchez les instructions, puis recollez-les." },
+    warn: "Dans vos contenus, retirez les noms des personnes et gardez leur rôle (« la présidente du comité des fêtes »)."
   };
+  var PROJET_OPPOSITION = {
+    name: "Opposition", hint: "Partie 2 · vous entraîner",
+    prep: {
+      titre: "Avant le projet : Sacha prépare le contexte",
+      carnet: "Ouvrez votre carnet du matin dans Gemini Notebook, avec la vidéo du conseil et les décisions.",
+      lien: "../consignes/#contexte-opposition", consigne: "consigne de Sacha « Préparer le contexte de l'opposition »",
+      aide: "Pas de vidéo dans le carnet ? Ajoutez d'abord le lien YouTube de la séance comme source."
+    },
+    files: "le contexte de l'opposition rédigé par Sacha, et votre discours de la partie 1 : en texte collé ou dans un document.",
+    block: function () { return [
+      "Dans ce projet « Opposition »",
+      "Les sources de ce projet sont le contexte de l'opposition, tiré de documents publics, et mon discours.",
+      "Quand je te demande ce que vont dire les opposants, joue un élu de ce groupe d'opposition, en séance du conseil municipal : ferme mais courtois. Appuie-toi sur le contexte (arguments, chiffres, mots, ton), au nom du groupe : ne nomme personne et n'imite aucune personne réelle.",
+      "Pose-moi une seule objection à la fois, la plus probable, puis attends ma réponse.",
+      "Quand j'écris « Stop », sors du rôle et fais le bilan : ce qui a convaincu, ce qui m'a fragilisé, et une meilleure formulation de ma réponse la plus faible, avec mon ton.",
+      "Quand je te demande mon antisèche, sors du rôle et liste les 5 objections les plus probables, de la plus difficile à la plus facile, en une phrase chacune."
+    ]; },
+    essai: { titre: "Dans une nouvelle conversation du projet, demandez", phrase: "« Que vont dire les opposants ? »", aide: "Répondez à chaque objection. Écrivez « Stop » pour le bilan, puis demandez « Prépare mon antisèche »." },
+    warn: "Seulement des documents publics, et aucun message d'habitant. Les vrais arguments, jamais une vraie personne."
+  };
+  // Version département : le contradicteur est la majorité, sauf pour un élu qui y siège.
+  function adverse() { return a.place === "Majorité" ? { nom: "la minorité", role: "un élu de la minorité" } : { nom: "la majorité", role: "l'élu rapporteur" }; }
+  var PROJET_CONTRADICTEUR = {
+    name: "Contradicteur", hint: "Partie 2 · préparer la contradiction",
+    prep: {
+      titre: "Avant le projet : Sacha réunit les arguments",
+      carnet: "Ouvrez votre carnet du matin dans Gemini Notebook, avec les rapports et les délibérations publiés.",
+      lien: "../consignes/#contexte-contradicteur", consigne: "consigne de Sacha « Réunir les arguments de votre contradicteur »",
+      aide: "Il manque une source ? Ajoutez un article de presse ou, si elle est publique, la vidéo de la séance."
+    },
+    files: "le contexte rédigé par Sacha, et votre intervention : en texte collé ou dans un document.",
+    block: function () { var c = adverse(); return [
+      "Dans ce projet « Contradicteur »",
+      "Les sources de ce projet sont le contexte de " + c.nom + ", tiré de documents publics, et mon intervention.",
+      "Quand je te demande ce que va répondre " + c.nom + ", joue " + c.role + ", en séance du conseil départemental : ferme mais courtois. Appuie-toi sur le contexte, au nom du groupe : ne nomme personne et n'imite aucune personne réelle.",
+      "Pose-moi une seule objection à la fois, la plus probable, puis attends ma réponse.",
+      "Quand j'écris « Stop », sors du rôle et fais le bilan : ce qui a convaincu, ce qui m'a fragilisé, et une meilleure formulation de ma réponse la plus faible, avec mon ton.",
+      "Quand je te demande mon antisèche, sors du rôle et liste les 5 objections les plus probables, de la plus difficile à la plus facile, en une phrase chacune."
+    ]; },
+    essai: { titre: "Dans une nouvelle conversation du projet, demandez", phrase: function () { return "« Que va répondre " + adverse().nom + " ? »"; }, aide: "Répondez à chaque objection. Écrivez « Stop » pour le bilan, puis demandez « Prépare mon antisèche »." },
+    warn: "Seulement des documents publics, et aucun message d'habitant. Les vrais arguments, jamais une vraie personne : ce que l'IA dit dans ce rôle n'est pas une citation."
+  };
+  var PROJETS = DEP ? { ton: PROJET_TON, contradicteur: PROJET_CONTRADICTEUR } : { ton: PROJET_TON, opposition: PROJET_OPPOSITION };
   // Où créer le projet dans chaque assistant (aides officielles, décembre 2026)
   var PROJ = {
     chatgpt: { kind: "le projet", steps: function (p) { return [
@@ -215,13 +256,18 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
       "Cliquez sur « Personnaliser » (« Instructions et contexte du Projet ») : collez le texte, puis enregistrez."
     ]; } }
   };
-  var CONSIGNES_CONTEXTE = "../consignes/#contexte-opposition";
   var PASTE = (/Mac|iPhone|iPad/i.test(navigator.platform || "") || /Mac OS X/.test(navigator.userAgent || "")) ? "Cmd+V" : "Ctrl+V";
-  var HASH_PROJET = { "#ton": "ton", "#opposition": "opposition" };
+  var HASH_PROJET = T({ "#ton": "ton", "#opposition": "opposition" }, { "#ton": "ton", "#contradicteur": "contradicteur", "#opposition": "contradicteur" });
   function hashMode() { var h = location.hash; return h === "#projets" || HASH_PROJET[h] ? "projets" : "reglage"; }
   var mode = hashMode();
 
-  function fresh() { return { fonction: "", commune: "Aix-en-Provence", delegation: "", publics: [], tons: [], tonAutre: "", eviter: [], eviterAutre: "", tool: "", projet: "ton" }; }
+  var CLE = T("reglage-marion", "reglage-marion-departement");
+  // « delegation » : la délégation en version commune, la commission ou les sujets en version département.
+  function fresh() {
+    var d = { fonction: "", commune: "Aix-en-Provence", delegation: "", publics: [], tons: [], tonAutre: "", eviter: [], eviterAutre: "", tool: "", projet: "ton" };
+    if (DEP) { delete d.commune; d.departement = "Maine-et-Loire"; d.canton = ""; d.place = ""; d.groupe = ""; d.position = ""; }
+    return d;
+  }
   var a = load();
   if (!PROJETS[a.projet]) a.projet = "ton";
   if (HASH_PROJET[location.hash]) { a.projet = HASH_PROJET[location.hash]; save(); }
@@ -231,18 +277,35 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
   function load() {
     var d = fresh();
     try {
-      var v = JSON.parse(localStorage.getItem("reglage-marion") || "null");
+      var v = JSON.parse(localStorage.getItem(CLE) || "null");
       if (v) Object.keys(d).forEach(function (k) { if (v[k] !== undefined && typeof v[k] === typeof d[k] && Array.isArray(v[k]) === Array.isArray(d[k])) d[k] = v[k]; });
     } catch (e) {}
     return d;
   }
   function de(nom) { return /^[aeiouyhàâéèêîôûAEIOUYHÀÂÉÈÊÎÔÛ]/.test(nom) ? "d'" + nom : "de " + nom; }
-  function save() { try { localStorage.setItem("reglage-marion", JSON.stringify(a)); } catch (e) {} }
+  function save() { try { localStorage.setItem(CLE, JSON.stringify(a)); } catch (e) {} }
   function list(arr) { if (!arr.length) return ""; if (arr.length === 1) return arr[0]; return arr.slice(0, -1).join(", ") + " et " + arr[arr.length - 1]; }
   function tons() { var t = a.tons.slice(); if (a.tonAutre.trim()) t.push(a.tonAutre.trim()); return t.slice(0, 3); }
   function eviter() { var e = a.eviter.slice(); if (a.eviterAutre.trim()) e.push(a.eviterAutre.trim()); return e; }
 
+  function duCanton(nom) { return /^les /i.test(nom) ? "des " + nom.slice(4) : /^le /i.test(nom) ? "du " + nom.slice(3) : de(nom); }
+  function phrase(x) { return /[.!?…]$/.test(x) ? x : x + "."; }
+  function bloc1Departement() {
+    var l = [], lieu = [], canton = a.canton.trim(), groupe = a.groupe.trim();
+    if (a.departement.trim()) lieu.push(a.departement.trim());
+    if (canton) lieu.push("canton " + duCanton(canton));
+    if (a.fonction || a.delegation) {
+      l.push("Je suis " + (a.fonction ? a.fonction.charAt(0).toLowerCase() + a.fonction.slice(1) : "élu(e) au conseil départemental") + (lieu.length ? " (" + lieu.join(", ") + ")" : "") + ".");
+      if (a.delegation.trim()) l.push("Ma commission ou mes sujets : " + phrase(a.delegation.trim()));
+    }
+    if (a.place) l.push("Je siège dans la " + a.place.toLowerCase() + (groupe ? ", groupe « " + groupe + " »" : "") + ".");
+    else if (groupe) l.push("Mon groupe : « " + groupe + " ».");
+    if (a.position.trim()) l.push("Position publique de mon groupe : " + phrase(a.position.trim()));
+    if (a.publics.length) l.push("J'écris surtout pour " + list(a.publics) + ".");
+    return l.join("\n");
+  }
   function bloc1() {
+    if (DEP) return bloc1Departement();
     var l = [];
     if (a.fonction || a.delegation) {
       var f = a.fonction ? (a.fonction === "Maire" ? "le maire" : a.fonction.charAt(0).toLowerCase() + a.fonction.slice(1)) : "élu(e)";
@@ -259,7 +322,8 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
     l.push("Réponds en français, avec des phrases courtes, faciles à lire et à dire à voix haute.");
     l.push("N'invente jamais de chiffre, de nom, de date ni de référence juridique. Si une information manque, écris [À VÉRIFIER].");
     l.push("Quand je te donne des documents, appuie-toi uniquement sur eux et indique d'où vient chaque information.");
-    l.push("Ne prends aucun engagement au nom de la commune : ni délai, ni montant, ni décision.");
+    l.push(T("Ne prends aucun engagement au nom de la commune : ni délai, ni montant, ni décision.", "Ne prends aucun engagement au nom du Département : ni délai, ni montant, ni décision."));
+    if (DEP) l.push(a.place === "Minorité" ? "Ne présente jamais ma position comme celle du Département, et n'invente jamais celle de mon groupe." : "N'invente jamais la position de mon groupe ni celle du Département.");
     l.push("Tes textes sont des propositions : je les relis et je les réécris avant de les utiliser.");
     return l.join("\n");
   }
@@ -269,13 +333,18 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
   }
 
   var STEPS = [
-    { label: "Bienvenue", say: "Bonjour, je suis <b>Marion</b>. En <b>4 questions</b>, je prépare le texte qui règle votre assistant une fois pour toutes. Ensuite, chaque demande sera plus courte, et les garde-fous seront déjà en place.", render: renderIntro, ok: function () { return true; } },
-    { label: "Question 1 sur 4", say: "<b>Qui êtes-vous ?</b> Votre assistant écrira en tenant compte de votre fonction et de votre délégation.", render: renderQui, ok: function () { return a.fonction && a.delegation.trim(); } },
-    { label: "Question 2 sur 4", say: "<b>Pour qui écrivez-vous</b> le plus souvent ? Choisissez autant de réponses que vous voulez.", render: renderPublics, ok: function () { return a.publics.length > 0; } },
-    { label: "Question 3 sur 4", say: "<b>Votre ton</b>, en 3 mots. Choisissez ceux qui vous ressemblent.", render: renderTon, ok: function () { return tons().length > 0; } },
-    { label: "Question 4 sur 4", say: "<b>Ce que vous n'employez jamais.</b> Votre assistant l'évitera pour vous.", render: renderEviter, ok: function () { return true; } },
-    { label: "C'est prêt", say: "<b>Votre assistant sur mesure est prêt.</b> Choisissez l'outil que vous utilisez : je vous montre où coller le texte.", render: renderResult, ok: function () { return true; } }
+    { say: T("<b>Qui êtes-vous ?</b> Votre assistant écrira en tenant compte de votre fonction et de votre délégation.", "<b>Qui êtes-vous ?</b> Votre assistant écrira en tenant compte de votre fonction et de votre canton."), render: renderQui, ok: function () { return a.fonction && (DEP || a.delegation.trim()); } },
+    { say: "<b>Pour qui écrivez-vous</b> le plus souvent ? Choisissez autant de réponses que vous voulez.", render: renderPublics, ok: function () { return a.publics.length > 0; } },
+    { say: "<b>Votre ton</b>, en 3 mots. Choisissez ceux qui vous ressemblent.", render: renderTon, ok: function () { return tons().length > 0; } },
+    { say: "<b>Ce que vous n'employez jamais.</b> Votre assistant l'évitera pour vous.", render: renderEviter, ok: function () { return true; } }
   ];
+  if (DEP) STEPS.splice(1, 0, { say: "<b>Votre place au conseil.</b> Vos sujets d'abord. Le reste est facultatif : il évite que l'IA parle au nom du Département ou à la place de votre groupe.", render: renderPlace, ok: function () { return a.delegation.trim(); } });
+  var NB_QUESTIONS = STEPS.length;
+  STEPS.forEach(function (s, i) { s.label = "Question " + (i + 1) + " sur " + NB_QUESTIONS; });
+  STEPS.unshift({ label: "Bienvenue", say: "Bonjour, je suis <b>Marion</b>. En <b>" + NB_QUESTIONS + " questions</b>, je prépare le texte qui règle votre assistant une fois pour toutes. Ensuite, chaque demande sera plus courte, et les garde-fous seront déjà en place.", render: renderIntro, ok: function () { return true; } });
+  STEPS.push({ label: "C'est prêt", say: "<b>Votre assistant sur mesure est prêt.</b> Choisissez l'outil que vous utilisez : je vous montre où coller le texte.", render: renderResult, ok: function () { return true; } });
+  var FIN = STEPS.length - 1;
+  while ($("progress").children.length < FIN) $("progress").appendChild(document.createElement("span"));
 
   function chipsHTML(name, options, selected, max) {
     return '<div class="chips" role="group">' + options.map(function (o) {
@@ -294,7 +363,18 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
     return '<p>Vous obtiendrez un texte prêt à coller dans les réglages de ChatGPT, Claude, Gemini, Copilot ou Mistral Vibe.</p>' +
       '<div class="warn">Ce réglage parle de vous. N\'y mettez rien sur des habitants.</div>' + navHTML("Commencer");
   }
+  function champ(k, label, ph, aide) {
+    return '<div class="field"><label for="' + k + '">' + esc(label) + '</label>' + (aide ? '<span class="help">' + esc(aide) + '</span>' : '') + '<input type="text" id="' + k + '" data-k="' + k + '" placeholder="' + esc(ph) + '" value="' + esc(a[k]) + '"></div>';
+  }
+  function renderPlace() {
+    return champ("delegation", "Votre commission ou vos sujets", "Ex. : l'action sociale et l'autonomie") +
+      '<div class="field"><span class="lbl">Vous siégez dans la… (facultatif)</span>' + chipsHTML("place", PLACES, a.place) + "</div>" +
+      champ("groupe", "Votre groupe (facultatif)", "Ex. : le nom public de votre groupe") +
+      champ("position", "La position de votre groupe, en une phrase (facultatif)", "Ex. : un accueil social dans chaque canton", "Seulement ce que le groupe a déjà dit publiquement.") + navHTML();
+  }
   function renderQui() {
+    if (DEP) return '<div class="field"><span class="lbl">Votre fonction</span>' + chipsHTML("fonction", FONCTIONS, a.fonction) + "</div>" +
+      champ("departement", "Votre département", "Ex. : Maine-et-Loire") + champ("canton", "Votre canton (facultatif)", "Ex. : Saumur") + navHTML();
     return '<div class="field"><span class="lbl">Votre fonction</span>' + chipsHTML("fonction", FONCTIONS, a.fonction) + "</div>" +
       '<div class="field"><label for="commune">Votre commune</label><input type="text" id="commune" data-k="commune" value="' + esc(a.commune) + '"></div>' +
       '<div class="field"><label for="delegation">Votre délégation</label><input type="text" id="delegation" data-k="delegation" placeholder="Ex. : la sécurité" value="' + esc(a.delegation) + '"></div>' + navHTML();
@@ -319,7 +399,7 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
       h += '<div class="field"><span class="lbl">Où le coller dans ' + tool.name + ' : 2 étapes</span><ol class="steps">' + tool.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" + (tool.note ? '<p class="note">' + esc(tool.note) + "</p>" : "") + "</div>";
       h += blockHTML("b0", "Votre texte", full());
       h += '<p class="aide">Une aide pour démarrer, pas une science exacte\u00a0: relisez et adaptez à votre façon.</p>';
-      h += '<div class="field"><span class="lbl">Vérifiez que ça marche</span><div class="tests"><div>« Présente-toi en trois phrases, comme si tu étais mon assistant d\'élu. »</div><div>« Rédige une phrase d\'accueil pour une réunion de quartier. »</div></div><span class="help">Si le ton ne vous ressemble pas, modifiez vos réponses et recollez le texte.</span></div>';
+      h += '<div class="field"><span class="lbl">Vérifiez que ça marche</span><div class="tests"><div>« Présente-toi en trois phrases, comme si tu étais mon assistant d\'élu. »</div><div>« Rédige une phrase d\'accueil pour une réunion ' + T("de quartier", "publique sur le canton") + '. »</div></div><span class="help">Si le ton ne vous ressemble pas, modifiez vos réponses et recollez le texte.</span></div>';
     }
     h += '<div class="status" id="status" role="status"></div><textarea class="fallback" id="fallback" hidden readonly aria-label="Texte à sélectionner"></textarea>';
     h += '<div class="nav"><button type="button" class="btn" id="prev">Modifier mes réponses</button><button type="button" class="btn" id="reset">Tout recommencer</button></div>';
@@ -328,9 +408,9 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
   // Typographie à l'écran : espaces insécables dans les guillemets et avant : ; ? !
   function typo(t) { return String(t).replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»").replace(/ ([:;?!])/g, "\u00a0$1"); }
   function reglageVide() { return !a.fonction && !a.delegation.trim() && !a.publics.length && !tons().length && !eviter().length; }
-  function projetText(k) { return full() + "\n\n" + PROJETS[k].block.join("\n"); }
+  function projetText(k) { return full() + "\n\n" + PROJETS[k].block().join("\n"); }
   function chipRow(name, obj, cur, sub) {
-    return '<div class="tools">' + Object.keys(obj).map(function (k) {
+    return '<div class="tools' + (DEP && name === "projet" ? " larges" : "") + '">' + Object.keys(obj).map(function (k) {
       var lab = name === "projet" ? "« " + obj[k].name + " »" : obj[k].name;
       var small = sub(obj[k]);
       return '<button type="button" class="chip" data-name="' + name + '" data-val="' + k + '" aria-pressed="' + (cur === k) + '">' + esc(lab) + (small ? "<br><small>" + esc(small) + "</small>" : "") + "</button>";
@@ -340,7 +420,7 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
     var p = PROJETS[a.projet], tool = TOOLS[a.tool], pj = PROJ[a.tool];
     var h = '<div class="field"><span class="lbl">Votre projet</span>' + chipRow("projet", PROJETS, a.projet, function (o) { return o.hint; }) + "</div>";
     h += '<div class="field"><span class="lbl">Votre assistant</span>' + chipRow("tool", TOOLS, a.tool, function (o) { return o.hint || ""; }) + "</div>";
-    if (p && p.prep) h += '<div class="field"><span class="lbl">' + esc(typo("Avant le projet : Sacha prépare le contexte")) + '</span><ol class="steps"><li>' + esc(typo("Ouvrez votre carnet du matin dans Gemini Notebook, avec la vidéo du conseil et les décisions.")) + '</li><li>Collez la <a href="' + CONSIGNES_CONTEXTE + '">' + esc(typo("consigne de Sacha « Préparer le contexte de l'opposition »")) + '</a>' + esc(typo(", puis copiez sa réponse : elle devient une source du projet.")) + '</li></ol><p class="help">' + esc(typo("Pas de vidéo dans le carnet ? Ajoutez d'abord le lien YouTube de la séance comme source.")) + '</p></div>';
+    if (p && p.prep) h += '<div class="field"><span class="lbl">' + esc(typo(p.prep.titre)) + '</span><ol class="steps"><li>' + esc(typo(p.prep.carnet)) + '</li><li>Collez la <a href="' + C.lien(p.prep.lien) + '">' + esc(typo(p.prep.consigne)) + '</a>' + esc(typo(", puis copiez sa réponse : elle devient une source du projet.")) + '</li></ol><p class="help">' + esc(typo(p.prep.aide)) + '</p></div>';
     if (reglageVide()) h += '<p class="note">Pas de réglage du matin sur cet appareil ? Faites d\'abord l\'onglet « Matin · Votre réglage » : le texte du projet le reprend. Sinon, il contient seulement les garde-fous et la partie du projet.</p>';
     if (p && tool && pj) {
       var steps = pj.steps(p.name);
@@ -349,8 +429,8 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
         (pj.note ? '<p class="note">' + esc(typo(pj.note)) + "</p>" : "") + "</div>";
       h += blockHTML("b1", "Les instructions du projet « " + p.name + " »", projetText(a.projet));
       h += '<p class="aide">Une aide pour démarrer, pas une science exacte\u00a0: relisez et adaptez à votre façon.</p>';
-      if (a.projet === "ton") h += '<div class="field"><span class="lbl">Testez dans une nouvelle conversation du projet</span><div class="tests"><div>« Écris trois phrases pour accueillir les nouveaux habitants. »</div></div><span class="help">Ça ne sonne pas comme vous ? Ajoutez un contenu, ou retouchez les instructions, puis recollez-les.</span></div>';
-      else h += '<div class="field"><span class="lbl">Dans une nouvelle conversation du projet, demandez</span><div class="tests"><div>« Que vont dire les opposants ? »</div></div><span class="help">' + esc(typo("Répondez à chaque objection. Écrivez « Stop » pour le bilan, puis demandez « Prépare mon antisèche ».")) + '</span></div>';
+      var essai = typeof p.essai.phrase === "function" ? p.essai.phrase() : p.essai.phrase;
+      h += '<div class="field"><span class="lbl">' + esc(p.essai.titre) + '</span><div class="tests"><div>' + esc(T(essai, typo(essai))) + '</div></div><span class="help">' + esc(typo(p.essai.aide)) + '</span></div>';
     }
     if (p) h += '<div class="warn">' + esc(typo(p.warn)) + "</div>";
     h += '<div class="status" id="status" role="status"></div><textarea class="fallback" id="fallback" hidden readonly aria-label="Texte à sélectionner"></textarea>';
@@ -377,8 +457,8 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
     $("stepLabel").textContent = s.label;
     $("say").innerHTML = s.say;
     $("panel").innerHTML = s.render();
-    Array.prototype.forEach.call($("progress").children, function (el, i) { el.classList.toggle("on", i < step || (step === 5)); });
-    var showPrev = step >= 1 && step <= 4;
+    Array.prototype.forEach.call($("progress").children, function (el, i) { el.classList.toggle("on", i < step || (step === FIN)); });
+    var showPrev = step >= 1 && step < FIN;
     $("preview").hidden = !showPrev;
     $("wrap").classList.toggle("with-preview", showPrev);
     renderPreview();
@@ -409,17 +489,18 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
     if (c) {
       var name = c.dataset.name, v = c.dataset.val;
       if (name === "fonction" || name === "tool" || name === "projet") a[name] = v;
+      else if (name === "place") a.place = a.place === v ? "" : v; // facultatif : un second clic retire la réponse
       else { var arr = a[name], i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); }
       save();
       if (name === "projet") syncHash();
       if (name === "tool" || name === "projet") { render(); return; }
-      if (name === "fonction") Array.prototype.forEach.call(document.querySelectorAll('[data-name="fonction"]'), function (b) { b.setAttribute("aria-pressed", String(b.dataset.val === a.fonction)); });
+      if (name === "fonction" || name === "place") Array.prototype.forEach.call(document.querySelectorAll('[data-name="' + name + '"]'), function (b) { b.setAttribute("aria-pressed", String(b.dataset.val === a[name])); });
       else if (name === "tons") { var max = a.tonAutre.trim() ? 2 : 3; Array.prototype.forEach.call(document.querySelectorAll('[data-name="tons"]'), function (b) { var on = a.tons.indexOf(b.dataset.val) >= 0; b.setAttribute("aria-pressed", String(on)); b.disabled = !on && a.tons.length >= max; }); }
       else c.setAttribute("aria-pressed", String(a[name].indexOf(v) >= 0));
       refreshNav(); return;
     }
-    if (e.target.id === "next" && STEPS[step].ok()) { step = Math.min(step + 1, STEPS.length - 1); animateCard = step === 5; render(); animateCard = false; window.scrollTo(0, 0); return; }
-    if (e.target.id === "prev") { step = step === 5 ? 1 : Math.max(0, step - 1); render(); return; }
+    if (e.target.id === "next" && STEPS[step].ok()) { step = Math.min(step + 1, STEPS.length - 1); animateCard = step === FIN; render(); animateCard = false; window.scrollTo(0, 0); return; }
+    if (e.target.id === "prev") { step = step === FIN ? 1 : Math.max(0, step - 1); render(); return; }
     if (e.target.id === "reset") { a = fresh(); save(); step = 0; render(); return; }
     var cp = e.target.closest("[data-copy]");
     if (cp) {
@@ -431,7 +512,7 @@ footer { color: var(--ink-soft); font-size: .9rem; max-width: 1180px; margin: 24
   });
 
   function syncHash() {
-    try { history.replaceState(null, "", mode === "projets" ? (a.projet === "opposition" ? "#opposition" : "#ton") : location.pathname + location.search); } catch (e) {}
+    try { history.replaceState(null, "", mode === "projets" ? "#" + a.projet : location.pathname + location.search); } catch (e) {}
   }
   function setMode(m) {
     mode = m; syncHash();
