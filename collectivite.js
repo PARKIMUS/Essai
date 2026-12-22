@@ -1,6 +1,7 @@
 /* Commune ou département : les outils existent en deux versions, sur les mêmes pages.
    La version commune s'ouvre par défaut. « ?departement » dans l'adresse ouvre l'autre :
    …/Essai/?departement, …/Essai/marion/?departement, …/Essai/consignes/?departement#discours.
+   Adresse courte, à dire ou à taper : …/Essai/departement (le dossier departement/ y renvoie).
    Ce fichier se charge juste avant le script de chaque page. */
 (function () {
   "use strict";
